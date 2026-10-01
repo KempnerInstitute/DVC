@@ -82,6 +82,8 @@ def _load_unit_table(f: h5py.File) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "unit_id": unit_ids,
+            # Row in the NWB units table; spike_times_index is in this order, so filtered tables must keep it.
+            "nwb_row": np.arange(len(unit_ids), dtype=np.int64),
             "quality": quality,
             "presence_ratio": presence_ratio,
             "firing_rate": firing_rate,
@@ -230,8 +232,8 @@ def extract_region_presentation_matrix(
     units = units.loc[units["region"].isin(kept_regions)].copy().reset_index(drop=True)
 
     region_to_unit_idx: Dict[str, List[int]] = {}
-    for idx, region in enumerate(units["region"]):
-        region_to_unit_idx.setdefault(str(region), []).append(int(idx))
+    for region, row in zip(units["region"], units["nwb_row"]):
+        region_to_unit_idx.setdefault(str(region), []).append(int(row))
 
     starts = presentations["start_time"].to_numpy(dtype=np.float64) + float(response_window[0])
     stops = presentations["start_time"].to_numpy(dtype=np.float64) + float(response_window[1])
