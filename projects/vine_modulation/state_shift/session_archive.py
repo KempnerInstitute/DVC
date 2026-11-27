@@ -97,8 +97,8 @@ def archive(day,local=None):
     if local:
         f=Path(local).open('rb')
     else:
-        f=fsspec.open(f"https://ndownloader.figshare.com/files/{fid}",block_size=256*1024,
-                      cache_type="readahead",size=size).open()
+        f=fsspec.filesystem("http").open(f"https://ndownloader.figshare.com/files/{fid}",block_size=128*1024,
+                                         cache_type="readahead",size=size)
     return f,Index(f).load()
 
 
