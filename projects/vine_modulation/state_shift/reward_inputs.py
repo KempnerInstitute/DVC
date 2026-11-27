@@ -71,7 +71,9 @@ def extract(day, original, nwb, out):
         with h5py.File(path) as h:
             paths = []
             h.visititems(lambda key,node: paths.append(key) if isinstance(node,h5py.Dataset) and key.endswith("/data") else None)
-            pos_candidates = [key for key in paths if "position" in key.lower() and "spatial" in key.lower()]
+            pos_candidates = [key for key in paths if key.lower().endswith("/position/data")]
+            if len(pos_candidates) != 1:
+                raise ValueError(f"Expected a single NWB position series for {name}")
             raw_candidates = [key for key in paths if "fluorescence" in key.lower() and "neuropil" not in key.lower() and "dfover" not in key.lower()]
             info.update(nwb_positions={key:[h[key].shape[0],fingerprint(h[key][:])] for key in pos_candidates},
                         nwb_optical={key:list(h[key].shape) for key in raw_candidates})
