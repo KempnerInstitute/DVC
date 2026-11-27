@@ -25,37 +25,66 @@ def write_json(path, obj):
     temp.replace(path)
 
 
+def file_sha(path):
+    with path.open("rb") as src:
+        digest = hashlib.sha256()
+        for part in iter(lambda: src.read(4 << 20), b""):
+            digest.update(part)
+    return digest.hexdigest()
+
+
+def fetch_piece(url, total, lo, hi, path):
+    if path.exists() and path.stat().st_size == hi-lo:
+        return path
+    partial = path.with_suffix(".pending")
+    for attempt in range(4):
+        try:
+            with requests.get(url, headers={"Range":f"bytes={lo}-{hi-1}"}, stream=True, timeout=(30,100)) as r:
+                r.raise_for_status()
+                if r.status_code != 206 or r.headers.get("Content-Range") != f"bytes {lo}-{hi-1}/{total}":
+                    raise ValueError("Server did not return requested byte range")
+                with partial.open("wb") as out:
+                    for data in r.iter_content(1 << 20):
+                        out.write(data)
+            if partial.stat().st_size != hi-lo:
+                raise ValueError("Truncated range")
+            partial.replace(path)
+            return path
+        except (OSError, ValueError, requests.RequestException):
+            if attempt==3:
+                raise
+            time.sleep(2**attempt)
+
+
 def download(entry, folder):
     name = entry["path"].split("/")[-1]
     dest = folder / name
     temp = dest.with_suffix(".part")
     meta = get(f"{BASE}/assets/{entry['asset_id']}/")
     expected = meta["digest"]["dandi:sha2-256"]
-    if dest.exists() and dest.stat().st_size == entry["size"]:
-        with dest.open("rb") as src:
-            digest = hashlib.sha256()
-            for part in iter(lambda: src.read(4 << 20), b""):
-                digest.update(part)
-            if digest.hexdigest() == expected:
-                return dict(path=name, size=entry["size"], sha256=expected, asset=entry["asset_id"])
-    for attempt in range(4):
-        try:
-            digest = hashlib.sha256()
-            with requests.get(meta["contentUrl"][-1], stream=True, timeout=(30, 100)) as response:
-                response.raise_for_status()
-                with temp.open("wb") as dst:
-                    for part in response.iter_content(4 << 20):
-                        dst.write(part)
-                        digest.update(part)
-            if digest.hexdigest() != expected or temp.stat().st_size != entry["size"]:
-                raise ValueError("SHA-256 or size mismatch")
-            os.replace(temp, dest)
-            print("verified", name, flush=True)
-            return dict(path=name, size=entry["size"], sha256=expected, asset=entry["asset_id"])
-        except (OSError, ValueError, requests.RequestException):
-            if attempt == 3:
-                raise
-            time.sleep(2 ** attempt)
+    total = entry["size"]
+    record=dict(path=name,size=total,sha256=expected,asset=entry["asset_id"])
+    if dest.exists() and dest.stat().st_size==total and file_sha(dest)==expected:
+        return record
+    start=temp.stat().st_size if temp.exists() else 0
+    pieces=dest.with_suffix(".pieces")
+    pieces.mkdir(exist_ok=True)
+    spans=[(lo,min(total,lo+(24 << 20))) for lo in range(start,total,24 << 20)]
+    with ThreadPoolExecutor(6) as pool:
+        paths=list(pool.map(lambda span: fetch_piece(meta["contentUrl"][-1],total,*span,pieces/str(span[0])),spans))
+    with temp.open("ab") as out:
+        for path in paths:
+            with path.open("rb") as src:
+                for data in iter(lambda:src.read(2 << 20),b""):
+                    out.write(data)
+    if temp.stat().st_size!=total or file_sha(temp)!=expected:
+        raise ValueError(f"Unverified asset {name}")
+    os.replace(temp,dest)
+    for path in pieces.iterdir():
+        path.unlink()
+    pieces.rmdir()
+    print("verified",name,flush=True)
+    return record
 
 
 def main():
