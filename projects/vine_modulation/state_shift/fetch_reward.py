@@ -33,7 +33,10 @@ def download(entry, folder):
     expected = meta["digest"]["dandi:sha2-256"]
     if dest.exists() and dest.stat().st_size == entry["size"]:
         with dest.open("rb") as src:
-            if hashlib.file_digest(src, "sha256").hexdigest() == expected:
+            digest = hashlib.sha256()
+            for part in iter(lambda: src.read(4 << 20), b""):
+                digest.update(part)
+            if digest.hexdigest() == expected:
                 return dict(path=name, size=entry["size"], sha256=expected, asset=entry["asset_id"])
     for attempt in range(4):
         try:
