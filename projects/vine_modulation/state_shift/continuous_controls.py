@@ -46,8 +46,7 @@ def place_fields(data):
                 validation=val_gains,cut=int(cut))
 
 CASES=("pair_only","persistent","step035","step085")
-def synthetic(args):
-    case,rep=args
+def population(case,rep):
     rng=np.random.default_rng(419221+rep)
     n_laps,n_pos,n_cells=64,20,50
     seed=rng.normal(size=(n_laps,n_pos,n_cells))
@@ -74,6 +73,11 @@ def synthetic(args):
     original=dict(trial=np.repeat(np.arange(n_laps),n_pos),position=np.tile(pos,n_laps),
                   speed=np.full(n_laps*n_pos,25.),cell_ids=np.arange(n_cells),
                   fluor=signal.reshape(-1,n_cells))
+    return original,cut
+
+def synthetic(args):
+    case,rep=args
+    original,cut=population(case,rep)
     fit=session(original)
     if fit["status"]!="fit":
         raise RuntimeError("Synthetic session ineligible")
