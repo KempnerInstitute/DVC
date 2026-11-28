@@ -2,12 +2,12 @@
 
     draw_fig3_recovery.py OUTPUT_PDF SOURCE_CSV
 
-A, B  the fitted modulation (slope of the fitted dependence against the known conditioning score) of the four estimators on
+A, B  the fitted modulation (slope of the fitted dependence against the known conditioning score) of five estimators on
       the first simulated dataset of the single-episode and the recurring design at strength 0.6 and 100 training
-      observations per window (evidence/figures/known_edge_examples.tsv), window by window; outlined cells are the true
+      observations per window (evidence/figures/known_edge_examples_with_moments.tsv), window by window; outlined cells are the true
       episodes and dots the windows an estimator calls active (absolute slope at least half the path's peak).
 C     exact recovery of every active and inactive window by design and training size: 80 datasets per point (two
-      strengths, 40 seeds), 95% Wilson intervals (evidence/known_edge_timing.csv).
+      strengths, 40 seeds), 95% Wilson intervals (evidence/known_edge_timing_with_moments.csv).
 D     the search among 50 variables (schematic).
 E     planted episodes whose subset, declared change and active windows were all recovered, by simulated law and
       training size (evidence/worked.json, challenge records).
@@ -31,8 +31,9 @@ import figstyle as fs  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 WIDTH, HEIGHT = 7.25, 7.30
-METHODS = (("joint", "Joint trajectory", fs.BLUE, "o", "-"), ("gamml", "Additive copula", fs.INK2, "D", (0, (1, 1.4))),
-           ("switching", "Windowwise switching", fs.ORANGE, "s", (0, (4, 2))), ("smooth_x", "Smooth trajectory", fs.MUTED, "^", (0, (5, 1.5, 1, 1.5))))
+METHODS = (("joint", "Joint vine", fs.BLUE, "o", "-"), ("gamml", "Additive copula", fs.INK2, "D", (0, (1, 1.4))),
+           ("switching", "Switching", fs.ORANGE, "s", (0, (4, 2))), ("smooth_x", "Smooth vine", fs.MUTED, "^", (0, (5, 1.5, 1, 1.5))),
+           ("moment", "Segmented moments", fs.BLUE_DARK, "v", (0, (7, 2.5))))
 DESIGNS = (("abrupt", "One episode"), ("abrupt_static", "One episode, static background"), ("recurring", "Three recurring episodes"))
 SLOPES = LinearSegmentedColormap.from_list("slope", [(0.0, fs.BLUE_MID), (0.5, "#ffffff"), (0.68, fs.ORANGE_TINT), (0.86, fs.ORANGE), (1.0, fs.ORANGE_DARK)])
 
@@ -49,7 +50,7 @@ def active(path):
 
 def example(fig, rect, rows, records, names=True, letter="A"):
     x0, y0, w, h = rect
-    outcomes = [r for r in csv.DictReader((HERE / "evidence" / "known_edge_timing.csv").open())
+    outcomes = [r for r in csv.DictReader((HERE / "evidence" / "known_edge_timing_with_moments.csv").open())
                 if r["design"] == rows[0]["design"] and int(r["n"]) == int(rows[0]["n"])]
     windows = np.array([int(r["window"]) for r in rows])
     truth = np.array([float(r["true_modulation"]) for r in rows])
@@ -92,7 +93,7 @@ def wilson(k, n, z=1.96):
 
 
 def designs(fig, records):
-    rows = list(csv.DictReader((HERE / "evidence" / "known_edge_timing.csv").open()))
+    rows = list(csv.DictReader((HERE / "evidence" / "known_edge_timing_with_moments.csv").open()))
     sizes = (100, 250, 1000)
     for j, (design, title) in enumerate(DESIGNS):
         ax = fig.add_axes([0.085 + j * 0.31, inch(2.88), 0.25, inch(1.30)])
@@ -106,7 +107,7 @@ def designs(fig, records):
                 lows.append(100 * lo)
                 highs.append(100 * hi)
                 records.append(("C", design, key, n, "", k, total, "", ""))
-            xs = np.arange(3) + (m - 1.5) * 0.08
+            xs = np.arange(3) + (m - (len(METHODS) - 1) / 2) * 0.08
             ax.errorbar(xs, ys, yerr=[np.array(ys) - lows, np.array(highs) - ys], color=colour, ls=style, marker=marker, ms=4.4,
                         mfc=colour if key == "joint" else "white", mec=colour, mew=1.0, lw=1.3, elinewidth=0.8, capsize=0, zorder=3 - 0.1 * m)
         ax.set(xlim=(-0.3, 2.3), ylim=(0, 105), xticks=range(3), yticks=[0, 50, 100])
@@ -121,7 +122,7 @@ def designs(fig, records):
         ax.set_xlabel("Observations per window")
     handles = [Line2D([], [], color=c, ls=st, marker=mk, ms=4.4, mfc=c if k == "joint" else "white", mec=c, lw=1.3, label=nm)
                for k, nm, c, mk, st in METHODS]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.53, inch(4.38)), ncol=4, fontsize=8, handlelength=2.6, columnspacing=1.8,
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.53, inch(4.38)), ncol=len(METHODS), fontsize=8, handlelength=2.1, columnspacing=1.25,
                borderaxespad=0)
 
 
@@ -217,7 +218,7 @@ def draw(output, source):
     fs.pro()
     worked = json.loads((HERE / "evidence" / "worked.json").read_text())
     examples = defaultdict(list)
-    for r in csv.DictReader((HERE / "evidence" / "figures" / "known_edge_examples.tsv").open(), delimiter="\t"):
+    for r in csv.DictReader((HERE / "evidence" / "figures" / "known_edge_examples_with_moments.tsv").open(), delimiter="\t"):
         examples[r["design"]].append(r)
     fig = plt.figure(figsize=(WIDTH, HEIGHT))
     records = []

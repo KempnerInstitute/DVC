@@ -82,6 +82,19 @@ The original receipt has six planted terms. The average held-out log density in 
 
 Each public source export contains a manifest with the Git revision and a SHA-256 checksum for every file. The input receipts retain the checksums recorded when the numerical results were generated. From a full DVC checkout, run `python projects/vine_modulation/export_code.py . HEAD methods_code.zip` to export the files listed in `release_files.txt`. The README is also placed at the archive root. The study design, calibration exceptions and limits of the estimators are summarized in `projects/vine_modulation/PROTOCOL.md`.
 
+## Comparing conditional likelihood and moments
+
+Fig. 3A–C compares five ways of dating episodes on a specified edge. S1 Text separately compares two forecasts of a joint threshold crossing on an oriented trio. Each dataset has independent training, validation and test observations. The source tables keep these two experiments separate. From `projects/vine_modulation`, with `../../src` on the Python path, run
+
+```sh
+mkdir -p output/timing output/forecast
+python state_shift/fig3_moment.py fit state_shift/timing_replay_anchors.json output/timing/fig3_0.json --workers 4
+python state_shift/matched_forecast.py output/forecast/forecast_0.json --workers 4
+python state_shift/summarize_matched.py output/timing output/forecast figures/evidence output/summary
+```
+
+The timing driver regenerates all 720 original datasets and checks two archived 24-window score profiles before estimating moments. The forecast driver produces 960 datasets. Its 80 replicates per design share the random draws across changing and persistent controls. Both drivers support `--shard` (zero-based) and `--shards`. The summary rejects missing or repeated datasets. `state_shift/MATCHED_FORECAST.md` gives the selection rules and the direction of every primary contrast. The earlier eight-window shape example has its own seeds and detector-specific scoring rules. To reproduce those counts, run `python state_shift/shape_test.py output/shape.json --workers 4` and `python state_shift/shape_counts.py output/shape.json output/shape_timing.csv`.
+
 ## From the public recordings
 
 The original recordings are available through [DANDI, version 0.261106.0236](https://doi.org/10.48324/dandi.000044/0.261106.0236) and [Dryad, version 13](https://doi.org/10.5061/dryad.ksn02v76h). Preserve the distributed file and session names. DANDI contains NWB session files. Dryad supplies the source MATLAB and session files referenced in `real_data/dryad_cohort.py`. The supporting methods document eligibility and the corrected animal identities. The paper uses the two datasets' original sleep or rest definitions.

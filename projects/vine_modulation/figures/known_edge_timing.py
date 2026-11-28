@@ -29,11 +29,16 @@ def paired_intervals(csv_path, draws=20000, seed=20261125):
             cell = sorted((r for r in rows if int(r["n"])==n and r["design"]==design and float(r["g"])==strength),
                           key=lambda r:int(r["seed"]))
             assert len(cell)==40 and len({r["seed"] for r in cell})==40
-            values=np.array([[int(r["half_joint"]),int(r["half_gamml"])] for r in cell])
+            names=["joint","gamml"]
+            if "half_moment" in cell[0]:
+                names.append("moment")
+            values=np.array([[int(r["half_"+name]) for name in names] for r in cell])
             samples = rng.integers(0,len(cell),size=(draws,len(cell)))
             estimates.append(values[samples].mean(axis=1))
         both=np.mean(estimates,axis=0)
-        for key,values in (("joint",both[:,0]),("gamml",both[:,1]),("joint_minus_gamml",both[:,0]-both[:,1])):
+        series=[(name,both[:,i]) for i,name in enumerate(names)]
+        series.extend(("joint_minus_"+name,both[:,0]-both[:,i]) for i,name in enumerate(names) if i)
+        for key,values in series:
             lo,hi=np.quantile(values,(.025,.975))
             out.append(dict(n=n,quantity=key,lower=float(lo),upper=float(hi),draws=draws,seed=seed))
     return out

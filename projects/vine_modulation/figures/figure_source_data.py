@@ -80,14 +80,20 @@ def export(output):
             (7, "Fig7 whole ripples", "Held-out gains, calibration counts, timing profiles and schedule comparisons", "Recording, group, scenario or contrast")):
         sheet(name, purpose, unit, read_table(figures/f"fig{number}_source.csv", ","))
     sheet("Fig3 example paths", "True and fitted coefficient paths for the two illustrated simulations",
-          "Design and window", read_table(figures/"known_edge_examples.tsv", "\t"))
+          "Design and window", read_table(figures/"known_edge_examples_with_moments.tsv", "\t"))
     sheet("Fig5 simulation ranges", "Empirical pairwise-model percentiles; bounds require 20 valid estimates",
           "Session or pooled seven sessions, separately for pairs and trios", read_table(figures/"e65_intervals.tsv", "\t"))
     sheet("Fig7 replay profiles", "Replay split log likelihood relative to one fitted replay law",
           "Recording and candidate boundary, in nats", read_table(figures/"timing_profiles.tsv", "\t"))
     sheet("Fig3 timing intervals","95% simulation intervals for exact recovery and its paired difference",
-          "Matched dataset resampled within its design and effect size",paired_intervals(DATA/"known_edge_timing.csv"))
-    sheet("Fig3 known trials","Matched exact-recovery indicators","One of 720 simulated datasets",read_table(DATA/"known_edge_timing.csv",","))
+          "Matched dataset resampled within its design and effect size",paired_intervals(DATA/"known_edge_timing_with_moments.csv"))
+    sheet("Fig3 known trials","Matched exact-recovery indicators","One of 720 simulated datasets",read_table(DATA/"known_edge_timing_with_moments.csv",","))
+    sheet("SI forecast contrasts","Held-out Brier loss, conditional log score, timing and paired bootstrap intervals",
+          "80 matched seeds per scenario and sample size",read_table(DATA/"matched_forecast_summary.csv",","))
+    sheet("SI forecast trials","Four held-out losses and selected feature and boundary for each estimator",
+          "Independent dataset, seeds matched across the three conditions",read_table(DATA/"matched_forecast_trials.csv",","))
+    sheet("SI shape timing","Correctly located reversals with independent support in the earlier known-trio experiment",
+          "40 datasets per method and sample size",read_table(DATA/"shape_timing.csv",","))
     sheet("Fig3 search controls","Extra terms and held-out gains across eight simulation laws",
           "One frozen 50-variable dataset, independently matched to its receipt",read_table(DATA/"challenge_terms.tsv","\t"))
     plants = [dict(law=r["law"],n=r["n"],seed=r["seed"],plant_index=i,**t)

@@ -1,0 +1,7 @@
+n,method,supported_exact,datasets
+100,vine,26,40
+100,linear,0,40
+100,aware,38,40
+300,vine,31,40
+300,linear,0,40
+300,aware,40,40
