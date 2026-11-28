@@ -88,6 +88,20 @@ def export(output):
     sheet("Fig3 timing intervals","95% simulation intervals for exact recovery and its paired difference",
           "Matched dataset resampled within its design and effect size",paired_intervals(DATA/"known_edge_timing_with_moments.csv"))
     sheet("Fig3 known trials","Matched exact-recovery indicators","One of 720 simulated datasets",read_table(DATA/"known_edge_timing_with_moments.csv",","))
+    for filename, title, description, unit in (
+        ("bounded_forecast_contrasts", "SI percentile forecasts", "Brier and density contrasts for original and expanded features", "80 paired replicates per law, condition and size"),
+        ("bounded_timing", "SI percentile dates", "Exact and independently supported dates with both feature sets", "80 replicates per law, condition and size"),
+        ("bounded_projection", "SI population projection", "Expected losses on the known Gaussian pair at zero baseline", "Feature, objective and quadrature resolution"),
+        ("transfer_known", "SI transfer known edges", "Exact interval recovery after adding the percentile alternative", "240 datasets per size, paired by design and strength"),
+        ("transfer_known_trials", "SI transfer known trials", "Basis selection and paired interval recovery", "One of the 720 Figure 3 timing datasets"),
+        ("transfer_population", "SI transfer population", "Recovery and false calls with both population estimators", "Challenge or isolated-quartet study and version"),
+        ("transfer_population_trials", "SI transfer datasets", "Recovery, false calls and held-out gain against the simplified vine", "Population, seed and feature dictionary"),
+        ("transfer_population_terms", "SI transfer terms", "Installation, change declaration and active-window recovery", "Planted term in a population and feature dictionary"),
+        ("transfer_blind", "SI blind search", "Nominations and confirmation on common test laps", "Original or fresh 50-cell simulation cohort and condition"),
+        ("transfer_blind_trials", "SI blind trials", "Selected participants, boundaries and independent support", "Nomination method and one of 240 populations"),
+        ("transfer_blind_pairs", "SI blind disagreements", "Which method alone succeeded on the same simulated population", "Pair of nominations, held-out rule and condition"),
+    ):
+        sheet(title, description, unit, read_table(DATA / (filename + ".csv"), ","))
     sheet("SI forecast contrasts","Held-out Brier loss, conditional log score, timing and paired bootstrap intervals",
           "80 matched seeds per scenario and sample size",read_table(DATA/"matched_forecast_summary.csv",","))
     sheet("SI forecast trials","Four held-out losses and selected feature and boundary for each estimator",

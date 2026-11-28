@@ -1,0 +1,7 @@
+study,version,datasets,episodes_3,recovered_3,episodes_4,recovered_4,n_constant,constant_changes,extra_installed,extra_changes,null_datasets,null_with_install,null_with_change,gain_over_simplified,planted_datasets,mean_planted_log_gain
+challenge,original,64,138,104,24,4,192,1,75,0,16,0,0,48,48,0.3861157356602329
+challenge,expanded,64,138,105,24,6,192,1,90,0,16,0,0,48,48,0.3770479720460773
+quartets,original,8,0,0,24,20,0,0,18,0,2,1,0,6,6,0.05534358969977434
+quartets,expanded,8,0,0,24,20,0,0,19,0,2,1,0,6,6,0.05536083706575242
+quartets_paired,original,6,0,0,24,19,0,0,18,0,0,0,0,6,6,0.05952486406547175
+quartets_paired,expanded,6,0,0,24,19,0,0,19,0,0,0,0,6,6,0.05941004587377415
