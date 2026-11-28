@@ -351,6 +351,46 @@ def blind_summary(root, reference, out):
             )
         )
     write_table(out / "transfer_blind.csv", table)
+    pairs = []
+    for group, case in product(("original", "fresh"), BLIND_LAWS):
+        subset = {
+            (r["rep"], r["estimator"]): r
+            for r in rows
+            if (r["group"], r["case"]) == (group, case)
+        }
+        reps = sorted({rep for rep, _ in subset})
+        metrics = (
+            ("exact", "density_exact", "moment_exact")
+            if case.startswith("step")
+            else ("density", "moment")
+        )
+        for first, second in (
+            ("legacy", "expanded"),
+            ("expanded", "symmetric"),
+            ("expanded", "conditional_moment"),
+            ("symmetric", "conditional_moment"),
+        ):
+            for metric in metrics:
+                diff = np.array(
+                    [
+                        subset[rep, second][metric] - subset[rep, first][metric]
+                        for rep in reps
+                    ]
+                )
+                pairs.append(
+                    dict(
+                        group=group,
+                        case=case,
+                        first=first,
+                        second=second,
+                        metric=metric,
+                        datasets=len(reps),
+                        first_only=int(sum(diff < 0)),
+                        second_only=int(sum(diff > 0)),
+                        equal=int(sum(diff == 0)),
+                    )
+                )
+    write_table(out / "transfer_blind_pairs.csv", pairs)
     return table
 
 
