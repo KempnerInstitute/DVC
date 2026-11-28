@@ -17,7 +17,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.optimize import minimize
-from scipy.special import ndtri
+from scipy.special import ndtr, ndtri
 from scipy.stats import kendalltau, rankdata
 
 from . import families as fam
@@ -100,12 +100,22 @@ def enumerate_components(level: int, max_order: int, shapes: Sequence[str] = sca
 
 
 def component_features(components: Sequence[Component], zeta: np.ndarray) -> np.ndarray:
+    """Evaluate conditional-edge features. Rank polynomials use the fitted percentile of the
+    conditioning coordinate, so one new observation can be scored without ranking a test batch.
+    They are optional; the default normal-score features retain their original definitions.
+    """
     columns = []
     for shape, members in components:
         if shape == 'linear':
             columns.append(zeta[:, members[0]])
         elif shape == 'quadratic':
             columns.append((zeta[:, members[0]] ** 2 - 1.0) / np.sqrt(2.0))
+        elif shape in ('rank_linear', 'rank_quadratic'):
+            rank = 2.0 * ndtr(zeta[:, members[0]]) - 1.0
+            if shape == 'rank_linear':
+                columns.append(np.sqrt(3.0) * rank)
+            else:
+                columns.append(np.sqrt(5.0) * (3.0 * rank ** 2 - 1.0) / 2.0)
         elif shape == 'product':
             columns.append(np.prod(zeta[:, list(members)], axis=1))
         else:

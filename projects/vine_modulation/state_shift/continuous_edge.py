@@ -47,7 +47,7 @@ def qprob(theta, edge):
     return 0.25 + np.arcsin(rho) / (2 * np.pi)
 
 
-def edges(samples):
+def edges(samples, shapes=SHAPES):
     low = cvine.fit(
         samples[0],
         order=[0, 1, 2],
@@ -64,7 +64,7 @@ def edges(samples):
         max_depth=1,
     )
     out = {}
-    for shape in SHAPES:
+    for shape in shapes:
         es = []
         for s in samples:
             x, y, f = tr.edge_inputs(low, s, 1, 0, [(shape, (0,))])

@@ -18,22 +18,24 @@ SIZES = (100, 300)
 REPLICATES = 80
 
 
-def generate(n, law, case, rep):
-    seed = [9140327, n, LAWS.index(law), rep]
+def generate(n, law, case, rep, *, seed=None, modulation=None, test_n=None):
+    if seed is None:
+        seed = [9140327, n, LAWS.index(law), rep]
     rng = np.random.default_rng(seed)
     cut = int(rng.choice(list(CUTS)))
     roles = []
-    for _ in range(3):
+    for count in (n, n, n if test_n is None else test_n):
         windows = []
         for t in range(8):
-            z, x, noise = rng.normal(size=(3, n))
+            z, x, noise = rng.normal(size=(3, count))
             u = ndtr(x)
             amplitude = (
                 0.0
                 if case == "pairs"
                 else (0.9 if case == "persistent" or t >= cut else -0.9)
             )
-            eta = 0.25 * np.sin(np.pi * t / 4) + amplitude * (4 * ndtr(abs(z)) - 3)
+            feature = 4 * ndtr(abs(z)) - 3 if modulation is None else modulation(z)
+            eta = 0.25 * np.sin(np.pi * t / 4) + amplitude * feature
             rho = np.tanh(eta)
             if law == "gaussian":
                 v = ndtr(rho * x + np.sqrt(1 - rho * rho) * noise)
@@ -45,7 +47,7 @@ def generate(n, law, case, rep):
                     + np.maximum(u, 1.0e-12) ** -2
                     * np.expm1(-2.0 / 3 * np.log(uniform))
                 ) ** -0.5
-                v = np.where(rng.random(n) < (1 + rho) / 2, v, 1 - v)
+                v = np.where(rng.random(count) < (1 + rho) / 2, v, 1 - v)
             windows.append(np.column_stack((ndtr(z), u, v)))
         roles.append(windows)
     return roles, cut, seed
