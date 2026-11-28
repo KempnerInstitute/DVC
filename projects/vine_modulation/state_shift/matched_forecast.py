@@ -5,6 +5,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
+from scipy.linalg import null_space
 from scipy.optimize import lsq_linear, minimize
 from scipy.special import ndtr
 from dvc_package.modulation import cvine, trajectory as tr
@@ -98,6 +99,36 @@ def moment_path(edge, cut):
         polish=minimize(lambda v:objective(v)[0],fit.x,method="Powell",options=dict(xtol=1.e-10,ftol=1.e-13))
         retry=minimize(objective,polish.x,jac=True,method="L-BFGS-B",options=dict(maxiter=300,ftol=1.e-15,gtol=1.e-8))
         fit=min((fit,polish,retry),key=lambda candidate:candidate.fun)
+    # At a clipping corner neither unconstrained gradient follows the face.
+    # Optimize along that face, keeping the original loss and derivatives.
+    for _ in range(8):
+        if stationarity(fit.x)<=1.e-4:
+            break
+        mod=fit.x[t:][groups] if terms else np.zeros(t)
+        eta=fit.x[:t,None]+mod[:,None]*feature
+        rows,cols=np.where((edge.w>0)&(np.abs(np.abs(eta)-cvine.ETA_MAX)<2.e-6))
+        if not len(rows):
+            break
+        face=np.zeros((len(rows),len(fit.x)))
+        j=np.arange(len(rows))
+        face[j,rows]=1.
+        if terms:
+            face[j,t+groups[rows]]=feature[rows,cols]
+        target=np.sign(eta[rows,cols])*cvine.ETA_MAX
+        point=fit.x+np.linalg.lstsq(face,target-face@fit.x,rcond=None)[0]
+        basis=null_space(face)
+        if not basis.shape[1]:
+            break
+        def along_face(v):
+            value,gradient=objective(point+basis@v)
+            return value,basis.T@gradient
+        along=minimize(along_face,np.zeros(basis.shape[1]),jac=True,method="BFGS",
+                       options=dict(maxiter=300,gtol=1.e-8))
+        candidate=point+basis@along.x
+        if objective(candidate)[0]>fit.fun+1.e-12:
+            break
+        fit.x=candidate
+        fit.fun=objective(candidate)[0]
     if not np.isfinite(fit.fun) or stationarity(fit.x)>1.e-4:
         raise RuntimeError(f"Unresolved moment stationarity {stationarity(fit.x):.4g}")
     slopes=fit.x[t:][groups] if terms else np.zeros(t)
