@@ -48,3 +48,16 @@ python verify.py "$STUDY" "$MATRIX" "$STUDY/summary/verification.json"
 ~~~
 
 The original 22 forecast hashes were committed before reward labels were opened. Changing a platform or estimator can change the serialized scores and invalidate those hashes. The verification command independently refits representative raw outcomes and compares with a numerical tolerance. The paper repository holds the study report, figure and compact numeric outputs in projects/vine_modulation_20261109/verification/ca1_state_shift.
+
+## Bounded modulation on a specified edge
+
+The [bounded-feature study](PERCENTILE_FEATURES.md) compares two ways to estimate the same conditional vine pair. Its expanded candidates include `rank_linear` and `rank_quadratic`, standardized polynomials of the conditioning percentile. The original normal-score features remain available. Each method selects its feature and boundary on validation data. To reproduce the paired simulation and its known-margin population diagnostic, use the same environment and thread settings as above.
+
+~~~bash
+mkdir -p "$STUDY/rank_shapes/parts" "$STUDY/rank_shapes/summary"
+python rank_shape_study.py "$STUDY/rank_shapes/parts/trials_0.json" --workers 4
+python summarize_rank_shapes.py "$STUDY/rank_shapes/parts" "$STUDY/rank_shapes/summary"
+python rank_shape_projection.py "$STUDY/rank_shapes/summary/population.json"
+~~~
+
+For distributed runs, pass `--shards N --shard I` to the study and give each part a unique `trials_I.json` name. The summarizer checks the complete set of 1,440 dataset keys. Figure source and compact summaries are under `verification/bounded_modulation` in the companion manuscript repository.
