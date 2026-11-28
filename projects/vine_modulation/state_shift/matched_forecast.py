@@ -1,0 +1,121 @@
+"""Compare two estimators of the same changing conditional correlation on continuous observations."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from itertools import product
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import minimize
+from scipy.special import ndtr
+from dvc_package.modulation import cvine, trajectory as tr
+
+from binary import write
+from reward_fit import CUTS, path
+from shape_test import CASES, SHAPES, edges, lower, qprob
+
+LAWS = ("gaussian", "clayton_mixture")
+SIZES = (100, 300)
+REPLICATES = 80
+
+def generate(n, law, case, rep):
+    seed = [9140327, n, LAWS.index(law), rep]
+    rng = np.random.default_rng(seed)
+    cut = int(rng.choice(list(CUTS)))
+    roles = []
+    for _ in range(3):
+        windows = []
+        for t in range(8):
+            z, x, noise = rng.normal(size=(3, n))
+            u = ndtr(x)
+            amplitude = 0. if case == "pairs" else (.9 if case == "persistent" or t >= cut else -.9)
+            eta = .25*np.sin(np.pi*t/4) + amplitude*(4*ndtr(abs(z))-3)
+            rho = np.tanh(eta)
+            if law == "gaussian":
+                v = ndtr(rho*x + np.sqrt(1-rho*rho)*noise)
+            else:
+                # Clayton conditional quantile at theta=2; reflecting its second margin reverses association.
+                uniform = np.clip(ndtr(noise), 1.e-12, 1.-1.e-12)
+                v = (1. + np.maximum(u,1.e-12)**-2 * np.expm1(-2./3*np.log(uniform)))**-.5
+                v = np.where(rng.random(n) < (1+rho)/2, v, 1-v)
+            windows.append(np.column_stack((ndtr(z), u, v)))
+        roles.append(windows)
+    return roles, cut, seed
+
+def moment_path(edge, cut):
+    t = edge.steps
+    groups = (np.arange(t) >= cut).astype(int) if cut else np.zeros(t, int)
+    terms = 0 if cut is None else int(groups.max())+1
+    feature = edge.f[:, :, 0]
+    normalize = edge.counts.mean()
+    def objective(params):
+        base = params[:t]
+        slopes = params[t:][groups] if terms else np.zeros(t)
+        eta = base[:,None]+slopes[:,None]*feature
+        rho = np.tanh(np.clip(eta, -cvine.ETA_MAX, cvine.ETA_MAX))
+        residual = edge.w*(rho-edge.xy)
+        deriv = residual*(1.-rho*rho)*(np.abs(eta)<cvine.ETA_MAX)
+        diff = np.diff(base)
+        loss = .5*np.sum(residual**2)+2*np.dot(diff,diff)+.005*np.dot(edge.counts,slopes**2)
+        grad = np.empty_like(params)
+        grad[:t] = deriv.sum(axis=1)
+        grad[:t-1] -= 4*diff
+        grad[1:t] += 4*diff
+        if terms:
+            grad[t:] = np.bincount(groups,weights=(deriv*feature).sum(axis=1)+.01*edge.counts*slopes,
+                                   minlength=terms)
+        return loss/normalize, grad/normalize
+    start=np.zeros(t+terms)
+    fit=minimize(objective,start,jac=True,method="L-BFGS-B",options=dict(maxiter=180,ftol=1.e-13,gtol=2.e-7))
+    if not fit.success or np.max(np.abs(fit.jac))>1.e-4:
+        alternative=minimize(objective,fit.x,jac=True,method="BFGS",options=dict(maxiter=180,gtol=2.e-6))
+        if np.max(np.abs(alternative.jac))>1.e-4:
+            raise RuntimeError(f"Unresolved moment gradient {np.max(np.abs(alternative.jac)):.4g}")
+        fit=alternative
+    slopes=fit.x[t:][groups] if terms else np.zeros(t)
+    return np.column_stack((fit.x[:t],slopes))
+
+def brier(theta,edge):
+    event=(edge.x>0)&(edge.y>0)
+    return (event-qprob(theta,edge))**2
+
+def predict(all_edges, estimator):
+    proposals=[]
+    for shape in SHAPES:
+        train,val,_=all_edges[shape]
+        for cut in (None,0,*CUTS):
+            if cut is None and shape!=SHAPES[0]:
+                continue
+            theta=estimator(train,cut)
+            proposals.append((float(brier(theta,val).mean()),shape,cut,theta))
+    plain=proposals[0]
+    persistent=min((row for row in proposals if not row[2]),key=lambda row:row[0])
+    changing=min((row for row in proposals if row[2]),key=lambda row:row[0])
+    def score(row):
+        _,shape,_,theta=row
+        test=all_edges[shape][2]
+        return brier(theta,test), float(tr.score(theta,test))
+    static,_=score(plain)
+    old,ll_old=score(persistent)
+    new,ll_new=score(changing)
+    return dict(persistent_brier=float(old.mean()),changing_brier=float(new.mean()),
+                gain=float((old-new).mean()),log_gain=ll_new-ll_old,conditional_log=ll_new,
+                boundary=changing[2],shape=changing[1],constant_shape=persistent[1] if persistent[2]==0 else "off",
+                supported=bool(changing[0]<persistent[0] and min(lower(old-new),lower(static-new))>0))
+
+def fit_one(task):
+    n,law,case,rep=task
+    sample,cut,seed=generate(n,law,case,rep)
+    edge=edges(sample)
+    return dict(n=n,law=law,case=case,rep=rep,seed=seed,true_cut=cut,
+                vine=predict(edge,path), moment=predict(edge,moment_path))
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(__doc__)
+    p.add_argument("output",type=Path);p.add_argument("--shard",type=int,default=0)
+    p.add_argument("--shards",type=int,default=1);p.add_argument("--workers",type=int,default=1)
+    a=p.parse_args()
+    tasks=list(product(SIZES,LAWS,CASES,range(REPLICATES)))[a.shard::a.shards]
+    with ProcessPoolExecutor(a.workers) as pool:
+        rows=list(pool.map(fit_one,tasks))
+    write(a.output,rows)
+    print("Completed",len(rows),"matched forecast trials",flush=True)
