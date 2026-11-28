@@ -95,6 +95,31 @@ python state_shift/summarize_matched.py output/timing output/forecast figures/ev
 
 The timing driver regenerates all 720 original datasets and checks two archived 24-window score profiles before estimating moments. The forecast driver produces 960 datasets. Its 80 replicates per design share the random draws across changing and persistent controls. Both drivers support `--shard` (zero-based) and `--shards`. The summary rejects missing or repeated datasets. `state_shift/MATCHED_FORECAST.md` gives the selection rules and the direction of every primary contrast. The earlier eight-window shape example has its own seeds and detector-specific scoring rules. To reproduce those counts, run `python state_shift/shape_test.py output/shape.json --workers 4` and `python state_shift/shape_counts.py output/shape.json output/shape_timing.csv`.
 
+### Bounded modulation and transfer to other designs
+
+On a specified trio, a quadratic normal score can overstate modulation at extreme values. The percentile extension also offers bounded linear and quadratic functions of the same conditioning variable. Both the conditional likelihood and the continuous moment fit receive these features. To repeat the population projection and the 1,440 known-trio simulations, use
+
+```sh
+mkdir -p output/bounded/runs
+python state_shift/rank_shape_projection.py output/bounded/projection.json
+python state_shift/rank_shape_study.py output/bounded/runs/trials_0.json --workers 4
+python state_shift/summarize_rank_shapes.py output/bounded/runs output/bounded/summary
+```
+
+The following commands repeat the comparison on the 720 known-edge datasets, 240 blind-search populations and 78 population-vine fits. For the blind search, all nominations of the same trio and boundary receive the same validation refit and independent confirmation. The population driver takes the most time. Its 78 indices can run independently with the same output directory.
+
+```sh
+mkdir -p output/transfer/{known,blind,population_final,summary}
+python state_shift/known_transfer.py fit state_shift/transfer_timing_reference.json output/transfer/known --workers 4
+python state_shift/blind_transfer.py output/transfer/blind --workers 4
+for index in $(seq 0 77); do
+  python state_shift/population_transfer.py "$index" output/transfer/population_final --workers 4 || exit 1
+done
+python state_shift/summarize_transfer.py all output/transfer state_shift/transfer_reference.json output/transfer/summary
+```
+
+The numerical workbooks distinguish selection of a trio and time from support in independent observations. The original Figure 3 estimator remains the default. To offer the additional features in a population fit, pass `shapes=("linear", "quadratic", "rank_linear", "rank_quadratic")` to `dvc_package.modulation.fit`. The evaluation designs are in [the known-trio protocol](state_shift/PERCENTILE_FEATURES.md) and [the transfer protocol](state_shift/FEATURE_TRANSFER.md).
+
 ## From the public recordings
 
 The original recordings are available through [DANDI, version 0.261106.0236](https://doi.org/10.48324/dandi.000044/0.261106.0236) and [Dryad, version 13](https://doi.org/10.5061/dryad.ksn02v76h). Preserve the distributed file and session names. DANDI contains NWB session files. Dryad supplies the source MATLAB and session files referenced in `real_data/dryad_cohort.py`. The supporting methods document eligibility and the corrected animal identities. The paper uses the two datasets' original sleep or rest definitions.
