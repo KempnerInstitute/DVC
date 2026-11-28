@@ -60,13 +60,19 @@ def moment_path(edge, cut):
     feature = edge.f[:, :, 0]
     normalize = edge.counts.mean()
 
-    def objective(params):
+    def objective(params, region=None):
         base = params[:t]
         slopes = params[t:][groups] if terms else np.zeros(t)
         eta = base[:, None] + slopes[:, None] * feature
-        rho = np.tanh(np.clip(eta, -cvine.ETA_MAX, cvine.ETA_MAX))
+        if region is None:
+            active = np.abs(eta) < cvine.ETA_MAX
+            predictor = np.clip(eta, -cvine.ETA_MAX, cvine.ETA_MAX)
+        else:
+            active = region == 0
+            predictor = np.where(active, eta, cvine.ETA_MAX * region)
+        rho = np.tanh(predictor)
         residual = edge.w * (rho - edge.xy)
-        deriv = residual * (1.0 - rho * rho) * (np.abs(eta) < cvine.ETA_MAX)
+        deriv = residual * (1.0 - rho * rho) * active
         diff = np.diff(base)
         loss = (
             0.5 * np.sum(residual**2)
@@ -87,12 +93,12 @@ def moment_path(edge, cut):
 
     start = np.zeros(t + terms)
 
-    def stationarity(params):
+    def subgradient(params):
         # The correlation clip has an interval of admissible slopes at a corner.
         # Test whether zero lies in the subgradient with that interval included.
         _, grad = objective(params)
         if np.linalg.norm(grad, np.inf) < 1.0e-4:
-            return np.linalg.norm(grad, np.inf)
+            return grad
         b = params[:t]
         mod = params[t:][groups] if terms else np.zeros(t)
         eta = b[:, None] + mod[:, None] * feature
@@ -100,7 +106,7 @@ def moment_path(edge, cut):
             (edge.w > 0) & (np.abs(np.abs(eta) - cvine.ETA_MAX) < 1.0e-6)
         )
         if not len(rows):
-            return np.linalg.norm(grad, np.inf)
+            return grad
         rho = np.tanh(np.clip(eta[rows, cols], -cvine.ETA_MAX, cvine.ETA_MAX))
         weight = (rho - edge.xy[rows, cols]) * (1 - rho * rho) / normalize
         jumps = np.zeros((len(params), len(rows)))
@@ -111,7 +117,10 @@ def moment_path(edge, cut):
         inside = np.abs(eta[rows, cols]) < cvine.ETA_MAX
         fixed = grad - jumps @ inside.astype(float)
         frac = lsq_linear(jumps, -fixed, bounds=(0.0, 1.0), tol=1.0e-12).x
-        return np.linalg.norm(fixed + jumps @ frac, np.inf)
+        return fixed + jumps @ frac
+
+    def stationarity(params):
+        return np.linalg.norm(subgradient(params), np.inf)
 
     fit = minimize(
         objective,
@@ -185,10 +194,78 @@ def moment_path(edge, cut):
             break
         fit.x = candidate
         fit.fun = objective(candidate)[0]
+    if stationarity(fit.x) > 1.0e-4:
+        fit.x = _polish_clipping_regions(
+            fit.x, edge, feature, groups, terms, objective, subgradient
+        )
+        fit.fun = objective(fit.x)[0]
     if not np.isfinite(fit.fun) or stationarity(fit.x) > 1.0e-4:
         raise RuntimeError(f"Unresolved moment stationarity {stationarity(fit.x):.4g}")
     slopes = fit.x[t:][groups] if terms else np.zeros(t)
     return np.column_stack((fit.x[:t], slopes))
+
+
+def _polish_clipping_regions(
+    params, edge, feature, groups, terms, objective, subgradient
+):
+    """Minimize the unchanged objective over one smooth region at a time.
+
+    Within a window the predictor is affine in the single feature. Its minimum
+    and maximum in each of the three subsets therefore impose all constraints
+    needed to keep the same observations above, below or inside the clip.
+    """
+    steps = edge.steps
+    cap = cvine.ETA_MAX
+    for _ in range(24):
+        slope = params[steps:][groups] if terms else np.zeros(steps)
+        eta = params[:steps, None] + slope[:, None] * feature
+        region = (eta >= cap).astype(int) - (eta <= -cap).astype(int)
+        rows, bounds = [], []
+        for t in range(steps):
+            for segment in (-1, 0, 1):
+                f = feature[t, (edge.w[t] > 0) & (region[t] == segment)]
+                if not len(f):
+                    continue
+                for value in np.unique([f.min(), f.max()]):
+                    row = np.zeros(len(params))
+                    row[t] = 1
+                    if terms:
+                        row[steps + groups[t]] = value
+                    if segment >= 0:
+                        rows.append(row)
+                        bounds.append(cap if segment == 1 else -cap)
+                    if segment <= 0:
+                        rows.append(-row)
+                        bounds.append(cap if segment == -1 else -cap)
+        matrix, rhs = np.asarray(rows), np.asarray(bounds)
+        constraints = dict(
+            type="ineq", fun=lambda p: matrix @ p - rhs, jac=lambda p: matrix
+        )
+        within = minimize(
+            lambda p: objective(p, region),
+            params,
+            jac=True,
+            method="SLSQP",
+            constraints=constraints,
+            options=dict(maxiter=200, ftol=1.0e-14),
+        )
+        if objective(within.x)[0] <= objective(params)[0] + 1.0e-13:
+            params = within.x
+        gradient = subgradient(params)
+        if np.linalg.norm(gradient, np.inf) <= 1.0e-4:
+            break
+        # Step into an adjacent region when a feasible descent direction remains.
+        value = objective(params)[0]
+        descent = gradient @ gradient
+        for k in range(32):
+            scale = 0.5**k
+            next_params = params - scale * gradient
+            if objective(next_params)[0] < value - 1.0e-4 * scale * descent:
+                params = next_params
+                break
+        else:
+            break
+    return params
 
 
 def brier(theta, edge):

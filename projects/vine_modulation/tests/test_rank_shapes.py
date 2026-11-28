@@ -9,9 +9,10 @@ from scipy.special import ndtri
 from dvc_package.modulation import cvine, trajectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "state_shift"))
-from matched_forecast import generate
+from continuous_edge import edges
+from matched_forecast import generate, moment_path
 from rank_shape_projection import projections
-from rank_shape_study import first_observations, shoulder
+from rank_shape_study import dataset, first_observations, shoulder
 
 
 def test_percentile_features_have_unit_scale_and_apply_one_observation_at_a_time():
@@ -80,3 +81,28 @@ def test_population_oracle_recovers_the_known_gaussian_forecast():
         assert abs(row["slope"] - 0.9) < 1.0e-7
         assert abs(row["excess_log_loss"]) < 1.0e-9
         assert row["excess_brier"] < 1.0e-12
+
+
+def test_moment_solve_with_observations_at_the_correlation_clip():
+    samples, _, _ = dataset(100, "clayton_mixture", "reversal", 16)
+    train = edges(samples, shapes=("quadratic",))["quadratic"][0]
+    theta = moment_path(train, 5)
+    assert np.isfinite(theta).all()
+    assert np.unique(theta[:5, 1]).size == np.unique(theta[5:, 1]).size == 1
+
+    def loss(beta):
+        eta = np.einsum("tnk,tk->tn", train.design, beta)
+        rho = np.tanh(np.clip(eta, -cvine.ETA_MAX, cvine.ETA_MAX))
+        return (
+            0.5 * np.sum((rho - train.xy) ** 2)
+            + 2 * np.sum(np.diff(beta[:, 0]) ** 2)
+            + 0.005 * (train.counts @ beta[:, 1] ** 2)
+        ) / train.counts.mean()
+
+    fit_loss = loss(theta)
+    rng = np.random.default_rng(61315)
+    for _ in range(64):
+        direction = rng.normal(size=(train.steps, 2))
+        direction[:5, 1] = direction[0, 1]
+        direction[5:, 1] = direction[-1, 1]
+        assert loss(theta + 1.0e-4 * direction) >= fit_loss - 2.0e-7
