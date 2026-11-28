@@ -313,6 +313,12 @@ def blind_summary(root, reference, out):
                 row[rule + "_exact"] = (
                     int(bool(row["exact"] and row[rule])) if positive else ""
                 )
+            support = s["density"]
+            row["test_laps"] = support["laps"]
+            row["density_validation_gain"] = support["validation"]
+            for index, comparator in enumerate(("absent", "persistent")):
+                row["density_mean_vs_" + comparator] = support["mean"][index]
+                row["density_lower_vs_" + comparator] = support["lower"][index]
             rows.append(row)
         original_matches += is_old
     assert len(rows) == 960 and original_matches == 80
