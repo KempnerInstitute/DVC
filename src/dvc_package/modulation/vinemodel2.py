@@ -208,7 +208,8 @@ def groups_of(terms: Sequence[dict], max_group=4) -> List[dict]:
         for term in sorted(members, key=lambda item: -item['strength']):
             others = tuple(sorted(int(v) for v in term['subset'] if v not in (x, y)))
             base = term['shape'][len(tr.OWN):] if term['shape'].startswith(tr.OWN) else term['shape']
-            shape = tr.OWN + ('product' if len(others) == 2 else 'quadratic' if base == 'quadratic' else 'linear')
+            single = base if base in ('quadratic', 'rank_linear', 'rank_quadratic') else 'linear'
+            shape = tr.OWN + ('product' if len(others) == 2 else single)
             if len(set(modulators) | set(others)) > max_group:
                 continue
             modulators += [v for v in others if v not in modulators]
