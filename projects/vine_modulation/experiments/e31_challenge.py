@@ -80,13 +80,14 @@ import e31_laws as e31
 from dvc_package.modulation import margins, p2, vinemodel2  # noqa: E402
 
 
-def run(law, n, g, seed, workers, replicates=399, with_strict=False):
+def run(law, n, g, seed, workers, replicates=399, with_strict=False, *, generator=None, shapes=None):
     start = time.time()
-    spec, raw, settings = e31.generate(law, n, g, seed)
+    generate = e31.generate if generator is None else generator
+    spec, raw, settings = generate(law, n, g, seed)
     clock = dict(data=round(time.time()-start, 1))
     with ProcessPoolExecutor(max_workers=workers) as pool:
         result = vinemodel2.fit(raw['train'], raw['validation'], raw['confirm'], raw['test'], replicates=replicates, seed=seed, pool=pool,
-                                max_order=settings.get('max_order', 3))
+                                max_order=settings.get('max_order', 3), **({} if shapes is None else {'shapes': shapes}))
     clock.update(result['seconds'])
     strict = None
     if with_strict:

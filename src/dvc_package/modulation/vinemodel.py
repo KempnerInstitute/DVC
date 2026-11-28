@@ -58,6 +58,18 @@ from . import cvine, dynvine, halfsample, margins, scan, trajectory as tr, vinet
 from . import families as fam
 
 
+def top_components(items, limit):
+    """Keep one representation of each component, ranked by its training statistic."""
+    out, seen = [], set()
+    for item in sorted(items, key=lambda entry: -entry['strength']):
+        shape, members = item['component']
+        key = (shape.removeprefix('rank_'), tuple(members))
+        if key not in seen:
+            seen.add(key)
+            out.append(item)
+    return out[:limit]
+
+
 def screen(model: cvine.DynamicCVine, windows: Sequence[np.ndarray], max_order=3, level=1e-3, max_terms=3, shapes=scan.SHAPES,
            eps=fam.EPS, lags=0):
     """The candidate terms of `vinetraj.screen`, computed level by level without a record for every component, so
@@ -90,7 +102,7 @@ def screen(model: cvine.DynamicCVine, windows: Sequence[np.ndarray], max_order=3
             component = components[lvl][c]
             found.setdefault((lvl, e), []).append(dict(component=component, strength=float(strength[index]), start=int(start[index]),
                                                        stop=int(stop[index]), subset=tuple(int(x) for x in model.subset(lvl, e, component[1]))))
-    return {key: sorted(items, key=lambda item: -item['strength'])[:max_terms] for key, items in found.items()}, threshold, count
+    return {key: top_components(items, max_terms) for key, items in found.items()}, threshold, count
 
 
 def _edge(payload):

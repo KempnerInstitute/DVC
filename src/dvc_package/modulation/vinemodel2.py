@@ -114,7 +114,7 @@ def screen(model: cvine.DynamicCVine, windows: Sequence[np.ndarray], max_order=3
             component = components[lvl][c]
             found.setdefault((lvl, e), []).append(dict(component=component, strength=float(strength[index]), start=int(start[index]),
                                                        stop=int(stop[index]), subset=tuple(int(x) for x in model.subset(lvl, e, component[1]))))
-    return {key: sorted(items, key=lambda item: -item['strength'])[:max_terms] for key, items in found.items()}, threshold, count
+    return {key: vinemodel.top_components(items, max_terms) for key, items in found.items()}, threshold, count
 
 
 def _edge(payload):
@@ -225,8 +225,10 @@ def fit(train: Sequence[np.ndarray], validation: Sequence[np.ndarray], confirm: 
         align=True, margin_level=0.05, switch=0.05, max_order=3, screen_level=1e-3, max_terms=3, max_columns=4, keep_z=2.0,
         install_z=2.0, features='best', serial='auto', replicates=399, level=0.05, max_size=8, test_states=('ind', 'gaussian'),
         seed=0, workers=1, pool=None, margin='rule', orientations=True, estimate='profile', joint=True, max_group=4,
-        confirm_install=True, tolerance=TOLERANCE, show_z=SHOW_Z, keep=halfsample.KEEP) -> dict:
+        confirm_install=True, tolerance=TOLERANCE, show_z=SHOW_Z, keep=halfsample.KEEP, shapes=scan.SHAPES) -> dict:
     """The pipeline, second version (see the module).  Arguments as `vinemodel.fit`, except:
+    shapes: candidate one-variable functions for the training screen. A bounded percentile
+    function and the normal-score function of the same parity compete for the same slot.
     serial: 'auto' (lag-one autocorrelation of every variable from the training windows), None (independent
     observations) or one autocorrelation per variable; it replaces ``block``.
     estimate: the estimate of the tests ('profile'; 'score' is that of the first version).
@@ -283,7 +285,7 @@ def fit(train: Sequence[np.ndarray], validation: Sequence[np.ndarray], confirm: 
         clock['vine'] = time.time() - start
         start = time.time()
         edge_block = lambda level_, edge: pair(order[level_], order[level_ + 1 + edge])[1]
-        candidates, threshold, count = screen(model, list(data['train']), max_order, screen_level, max_terms,
+        candidates, threshold, count = screen(model, list(data['train']), max_order, screen_level, max_terms, shapes,
                                               lags=(lambda level_, edge: edge_block(level_, edge) if edge_block(level_, edge) > 1 else 0)
                                               if dependent else None)
         clock['screen'] = time.time() - start
