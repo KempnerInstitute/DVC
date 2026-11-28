@@ -5,7 +5,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import lsq_linear, minimize
 from scipy.special import ndtr
 from dvc_package.modulation import cvine, trajectory as tr
 
@@ -65,12 +65,41 @@ def moment_path(edge, cut):
                                    minlength=terms)
         return loss/normalize, grad/normalize
     start=np.zeros(t+terms)
+    def stationarity(params):
+        # The correlation clip has an interval of admissible slopes at a corner.
+        # Test whether zero lies in the subgradient with that interval included.
+        _,grad=objective(params)
+        if np.linalg.norm(grad,np.inf)<1.e-4:
+            return np.linalg.norm(grad,np.inf)
+        b=params[:t]
+        mod=params[t:][groups] if terms else np.zeros(t)
+        eta=b[:,None]+mod[:,None]*feature
+        rows,cols=np.where((edge.w>0)&(np.abs(np.abs(eta)-cvine.ETA_MAX)<1.e-6))
+        if not len(rows):
+            return np.linalg.norm(grad,np.inf)
+        rho=np.tanh(np.clip(eta[rows,cols],-cvine.ETA_MAX,cvine.ETA_MAX))
+        weight=(rho-edge.xy[rows,cols])*(1-rho*rho)/normalize
+        jumps=np.zeros((len(params),len(rows)))
+        j=np.arange(len(rows))
+        jumps[rows,j]=weight
+        if terms:
+            jumps[t+groups[rows],j]=weight*feature[rows,cols]
+        inside=np.abs(eta[rows,cols])<cvine.ETA_MAX
+        fixed=grad-jumps@inside.astype(float)
+        frac=lsq_linear(jumps,-fixed,bounds=(0.,1.),tol=1.e-12).x
+        return np.linalg.norm(fixed+jumps@frac,np.inf)
     fit=minimize(objective,start,jac=True,method="L-BFGS-B",options=dict(maxiter=180,ftol=1.e-13,gtol=2.e-7))
-    if not fit.success or np.max(np.abs(fit.jac))>1.e-4:
+    if stationarity(fit.x)>1.e-4:
         alternative=minimize(objective,fit.x,jac=True,method="BFGS",options=dict(maxiter=180,gtol=2.e-6))
-        if np.max(np.abs(alternative.jac))>1.e-4:
-            raise RuntimeError(f"Unresolved moment gradient {np.max(np.abs(alternative.jac)):.4g}")
-        fit=alternative
+        if alternative.fun <= fit.fun + 1.e-13:
+            fit=alternative
+    if stationarity(fit.x)>1.e-4:
+        # A derivative-free polish can move along a clipping face during training.
+        polish=minimize(lambda v:objective(v)[0],fit.x,method="Powell",options=dict(xtol=1.e-10,ftol=1.e-13))
+        retry=minimize(objective,polish.x,jac=True,method="L-BFGS-B",options=dict(maxiter=300,ftol=1.e-15,gtol=1.e-8))
+        fit=min((fit,polish,retry),key=lambda candidate:candidate.fun)
+    if not np.isfinite(fit.fun) or stationarity(fit.x)>1.e-4:
+        raise RuntimeError(f"Unresolved moment stationarity {stationarity(fit.x):.4g}")
     slopes=fit.x[t:][groups] if terms else np.zeros(t)
     return np.column_stack((fit.x[:t],slopes))
 
