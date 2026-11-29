@@ -23,6 +23,8 @@ projects/vine_modulation/experiments/e31_laws.py
 projects/vine_modulation/experiments/e4_large.py
 projects/vine_modulation/experiments/e61_hippocampal_gate.py
 projects/vine_modulation/experiments/e63_cohort2_gate.py
+projects/vine_modulation/experiments/e63_population_tables.py
+projects/vine_modulation/experiments/e63_population_target.py
 projects/vine_modulation/experiments/e65_pairwise_fit.py
 projects/vine_modulation/experiments/e66_content_law_check.py
 projects/vine_modulation/experiments/e69_replay_vine.py
@@ -158,6 +160,7 @@ projects/vine_modulation/tests/test_e69_replay_vine.py
 projects/vine_modulation/tests/test_e71_blind_timing.py
 projects/vine_modulation/tests/test_feature_transfer.py
 projects/vine_modulation/tests/test_matched_moments.py
+projects/vine_modulation/tests/test_population_target.py
 projects/vine_modulation/tests/test_rank_shapes.py
 projects/vine_modulation/tests/test_replay_states.py
 projects/vine_modulation/tests/test_shared_factor_content.py
