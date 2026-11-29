@@ -22,6 +22,7 @@ projects/vine_modulation/experiments/e31_challenge.py
 projects/vine_modulation/experiments/e31_laws.py
 projects/vine_modulation/experiments/e4_large.py
 projects/vine_modulation/experiments/e61_hippocampal_gate.py
+projects/vine_modulation/experiments/e63_calibration_report.py
 projects/vine_modulation/experiments/e63_cohort2_gate.py
 projects/vine_modulation/experiments/e63_population_tables.py
 projects/vine_modulation/experiments/e63_population_target.py
@@ -87,6 +88,10 @@ projects/vine_modulation/figures/evidence/hippocampus/fixed_fold_recordings.tsv
 projects/vine_modulation/figures/evidence/hippocampus/fixed_fold_summary.tsv
 projects/vine_modulation/figures/evidence/hippocampus/fold_calibration.tsv
 projects/vine_modulation/figures/evidence/hippocampus/fold_calibration_replicates.tsv
+projects/vine_modulation/figures/evidence/hippocampus/margin_calibration.tsv
+projects/vine_modulation/figures/evidence/hippocampus/margin_clustering.tsv
+projects/vine_modulation/figures/evidence/hippocampus/margin_cohorts.tsv
+projects/vine_modulation/figures/evidence/hippocampus/margin_exposure.tsv
 projects/vine_modulation/figures/evidence/hippocampus/random_effects.tsv
 projects/vine_modulation/figures/evidence/hippocampus/schedule_predictions.tsv
 projects/vine_modulation/figures/evidence/hippocampus/second_cohort.tsv

@@ -23,9 +23,28 @@ def render(folder):
     return "\n".join(lines)+"\n"
 
 
+def margin_table(folder):
+    """Counts and Wilson intervals for the pooled three-cell shift in simulated cohorts."""
+    with (folder / "margin_calibration.tsv").open() as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    names = {"rates": "Rates", "pairs": "Pair couplings", "gain": "Shared gain", "shift": "Planted trio shift"}
+    lines = [r"\begin{tabular}{@{}llrrrrrr@{}}\toprule",
+             r"Series & Changing quantity & Mean & SD & SE & Raw & Adjusted (95\% CI) & Rule \\\midrule"]
+    for row in rows:
+        assert int(row["cohorts"]) == 200
+        interval = r"%.1f--%.1f\%%" % (100*float(row["wilson_lo"]), 100*float(row["wilson_hi"]))
+        adjusted = f'{row["adjusted_hits"]} ({interval})'
+        fields = [row["series"].title(), names[row["law"]], "$%+.3f$" % float(row["mean"]),
+                  f'{float(row["sd"]):.3f}', f'{float(row["mean_raw_se"]):.3f}', row["raw_hits"],
+                  adjusted, row["full_rule_hits"]]
+        lines.append(" & ".join(fields) + r" \\")
+    return "\n".join(lines + [r"\bottomrule\end{tabular}"]) + "\n"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--inputs", type=Path, default=Path(__file__).resolve().parent/"evidence"/"hippocampus")
+    parser.add_argument("--margins", action="store_true", help="Render the fixed-margin cohort calibration")
     args = parser.parse_args()
-    args.output.write_text(render(args.inputs))
+    args.output.write_text((margin_table if args.margins else render)(args.inputs))

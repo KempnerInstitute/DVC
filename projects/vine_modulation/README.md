@@ -1,6 +1,6 @@
 # Dynamic vine copulas for changing interactions
 
-This DVC project reproduces the examples, figures and analyses in *Tracking changes in higher-order dependence with dynamic vine copulas*. The study by Houman Safaai and Alessandro Marin Vargas runs on a CPU. Begin with the examples to see the difference between a changing pair and a changing modulation of that pair. Each module below implements a distinct statistical quantity used in the article.
+This DVC project reproduces the examples, figures and analyses in *Dynamic Vine Copulas: Detecting and Quantifying Time-Varying Higher-Order Dependence*. The study by Houman Safaai and Alessandro Marin Vargas runs on a CPU. Begin with the examples to see the difference between a changing pair and a changing modulation of that pair. Each module below implements a distinct statistical quantity used in the article.
 
 ## Quick start
 
@@ -141,5 +141,9 @@ python real_data/dryad_cohort.py study DATA_FOLDER SESSION CENSUS FIELDS STUDY
 ~~~
 
 The `combine` and `claims` commands in the respective study drivers pool the resulting recording-level products. The `fit` command of each replay driver accepts the source data folder, census root, fields root, output folder and session identifier. Its `study`, `simulate` and `summary` commands produce the recorded, simulated and adjusted class contrasts. For population prediction use `python experiments/e69_replay_vine.py study CONTENT_FOLDER OUT_FOLDER NAME [CENSUS_ROOT]` followed by `summary OUT_FOLDER`. The header of each driver gives the command for each stage and describes its decisions. Computation and storage for raw recordings exceed those of the worked examples.
+
+### Fixed-margin uncertainty and the population simulation
+
+The workbook provides both recorded-ripple and temporally clustered intervals, two series of 200 cohorts per law, and the pooled high-exposure fits. To repeat the population calculation, generate the nine fresh-session calibration files with `experiments/e63_cohort2_gate.py` (law seed 990640). Use one BLAS thread per worker. For each session index 0–8 and batch index 0–15, run `experiments/e63_population_target.py simulate`, then `tables` after all draws are present. Run `summarize` once. All three stages require the same `--census`, `--fields`, `--calibration` and `--out` paths; the first two also require `--session` and `--batch`. The file `population_target.json` records every exposure group and the activity cut points. Run `experiments/e63_calibration_report.py INITIAL FRESH TARGET_JSON figures/evidence/hippocampus` to regenerate the four workbook input tables from the archived cohort simulations and recording summaries.
 
 `MANIFEST.json` gives the exact Git revision, source path and SHA-256 of every distributed file. The archive is generated from the DVC library commit. The project depends on the implementation in `src/dvc_package/modulation/` and contains the generators, recording protocols, plots and their small numerical inputs. S1 Text records the data splits, nulls, calibration exceptions and limits relevant to interpreting the output.

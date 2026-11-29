@@ -125,6 +125,10 @@ def export(output):
           "Animal, approximate t interval with 4 degrees of freedom",
           [dict(rats=len(rats),mean=m,median=median(rats),standard_error=se,lower=m-width,upper=m+width)])
     comparisons = (
+        ("margin_calibration", "SI trio calibration", "Marginal class contrast and two-sided interval crossings at zero", "200 simulated cohorts per law and series"),
+        ("margin_cohorts", "SI trio replicates", "Cohort-level marginal class contrasts and decision indicators", "Simulated cohort, contrasts in log odds units"),
+        ("margin_clustering", "SI trio clustering", "Uncertainty for the same observed class contrast across ripple groupings", "Animal group, log odds units"),
+        ("margin_exposure", "SI trio target", "Fixed-margin estimates at 32, 128 and 256 times the recorded exposure", "Independent simulation batches of nine calibrated sessions"),
         ("fixed_fold_summary", "SI fixed boundary", "Fixed experimental boundary", "Cohort and model increment, in nats"),
         ("blind_fold_summary", "SI searched boundary", "Boundary searched on training data", "Cohort and model increment, in nats"),
         ("fixed_fold_recordings", "SI fixed recordings", "Fixed-boundary held-out log scores", "Recording and model increment, in nats"),

@@ -181,7 +181,9 @@ def search(fig, worked, records):
     ax.text(104, y5, f"{sum(v[0] for v in alone.values())}/{sum(v[1] for v in alone.values())}", va="center", fontsize=8, color=fs.INK2)
     ax.axhline(-0.65, color=fs.GRID, lw=0.8)
     ax.set_yticks(list(ys.values()) + [y4, y5])
-    ax.set_yticklabels(list(ys) + ["fourth order", "without triples"])
+    labels = {"clayton": "Clayton pair", "exposed": "changing links", "hub": "hub modulator",
+              "mixed": "serial data", "step": "threshold", "sum": "two modulators", "ushape": "U-shaped"}
+    ax.set_yticklabels([labels[law] for law in ys] + ["fourth order", "without triples"])
     ax.tick_params(axis="y", length=0)
     ax.set(xlim=(0, 100), ylim=(y5 - 0.55, len(laws) - 0.45), xticks=[0, 50, 100])
     ax.set_xlabel("Episodes recovered (%)")
