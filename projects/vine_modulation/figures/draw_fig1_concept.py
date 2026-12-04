@@ -1,12 +1,15 @@
-"""Fig 1: why three cells fire together more often, the vine edge that separates the explanations, its two
-coefficient paths, and what a reversed modulation does to the distribution of the pair.
+"""Fig 1: why three cells fire together more often, the vine edge that separates the explanations, what the
+earlier estimator and this one let change on that edge, and what a reversed modulation does to the pair.
 
     draw_fig1_concept.py OUTPUT_PDF SOURCE_CSV
 
 A  four explanations of more frequent three-cell coactivity (schematic).
 B  a vine on three variables (schematic).
-C  the edge's correlation and its two coefficient paths: true values (lines) and joint fits (circles) of the simulated
-   'moving baseline' law of evidence/worked.json, in which the baseline changes in windows 5-8 and the modulation persists.
+C  one edge under two estimators. Top, the earlier DVC-switch estimator chooses one copula family per window, the
+   same at every conditioning value: its fitted family path on the first edge of the family-switch benchmark
+   (evidence/fitted_path_examples.json). Below, DVC-modulation gives the edge's correlation two coefficient paths:
+   true values (lines) and fits (circles) of the simulated 'moving baseline' law of evidence/worked.json, in which
+   the baseline changes in windows 5-8 and the modulation persists.
 D  the law of the pair (X, Y) one window before and one window during a reversal of the modulation (b = 0; g = +0.58,
    then -0.58, the 'reversal' law of evidence/worked.json), within the lowest and the highest third of Z and over all Z.
    Z is standard normal; given Z = z, (X, Y) is bivariate normal with standard margins and correlation tanh(b + g z).
@@ -28,7 +31,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figstyle as fs  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-WIDTH, HEIGHT = 7.25, 6.75
+WIDTH, HEIGHT = 7.25, 7.60
+RISE = 0.85   # room added above panel D for the earlier estimator's family path
 SEED, DRAWS = 20261126, 100_000
 
 
@@ -74,7 +78,7 @@ def explanations(fig, records):
              ("input", "Shared input", "a common input\nrecruits all three", "can mimic third order"))
     for i, (kind, title, text, order) in enumerate(cards):
         x0 = 0.005 + i * 0.25
-        ax = fs.canvas(fig, [x0, inch(4.80), 0.235, inch(1.62)], xlim=(0, 1.7))
+        ax = fs.canvas(fig, [x0, inch(4.80 + RISE), 0.235, inch(1.62)], xlim=(0, 1.7))
         top = ax.get_ylim()[1]
         fs.card(ax, 0.0, 0.0, 1.7, top, face=fs.PANEL, radius=0.08)
         triad(ax, 0.85, 0.86, kind)
@@ -86,7 +90,7 @@ def explanations(fig, records):
 
 
 def vine(fig):
-    ax = fs.canvas(fig, [0.0, inch(2.55), 0.47, inch(1.95)], xlim=(0, 3.4))
+    ax = fs.canvas(fig, [0.0, inch(3.05), 0.47, inch(1.95)], xlim=(0, 3.4))
     top = ax.get_ylim()[1]
     band1, band2 = (top * 0.56, top * 0.97), (top * 0.20, top * 0.52)
     for (lo, hi), label in ((band1, "Tree 1"), (band2, "Tree 2")):
@@ -113,18 +117,56 @@ def vine(fig):
     fs.smath(ax, 1.70, top * 0.07, r"$c(u_X,u_Y,u_Z)=c_{XZ}\,c_{YZ}\,c_{XY|Z}$", size=9, ha="center", va="center", transform=ax.transData)
 
 
+FAMILY_TILES = {"Clayton": dict(facecolor=fs.BLUE_TINT, edgecolor=fs.BLUE, hatch="////"),
+                "Gumbel": dict(facecolor=fs.ORANGE_TINT, edgecolor=fs.ORANGE, hatch="....")}
+
+
+def lead(ax, y, name, rest):
+    """A bold estimator name followed on the same line by a short description.
+
+    The offset uses the metrics of the PDF core font that draws the label.
+    """
+    from matplotlib import _afm, font_manager
+    path = font_manager.findfont(font_manager.FontProperties(family="Times", weight="bold"), fontext="afm")
+    with open(path, "rb") as handle:
+        width = _afm.AFM(handle).string_width_height(name)[0] / 1000 * 8.5 / 72
+    box = ax.get_position()
+    ax.text(0.0, y, name, fontsize=8.5, fontweight="bold", va="center")
+    ax.text((width + 0.04) / (box.width * WIDTH), y, rest, fontsize=8, va="center", color=fs.INK2)
+
+
+def family_path(fig, x0, w, records):
+    """The earlier estimator on one edge: a copula family in every window, the same at every conditioning value."""
+    example = json.loads((HERE / "evidence" / "fitted_path_examples.json").read_text())["switching_example"]
+    head = fig.add_axes([x0, inch(5.05), w, inch(0.20)])
+    fs.blank(head)
+    lead(head, 0.5, "DVC-switch", "(earlier): a family per window, for all z")
+    ax = fig.add_axes([x0 + 0.07, inch(4.70), w - 0.08, inch(0.28)])
+    last = max(piece["last"] for piece in example["family_by_window"])
+    for piece in example["family_by_window"]:
+        for window in range(piece["first"], piece["last"] + 1):
+            ax.add_patch(plt.Rectangle((window - 0.44, 0.12), 0.88, 0.76, lw=0.5, zorder=2, **FAMILY_TILES[piece["family"]]))
+            records.append(("C", "family", window, piece["family"], "", ""))
+        ax.text((piece["first"] + piece["last"]) / 2, 0.5, piece["family"], ha="center", va="center", fontsize=8, zorder=4,
+                bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none"))
+    ax.set(xlim=(0.5, last + 0.5), ylim=(0, 1), yticks=[], xticks=[1, 6, 12, 18, last])
+    fs.spines(ax, keep=("bottom",))
+    ax.tick_params(axis="x", length=2)
+
+
 def trajectories(fig, worked, records):
     x0, w = 0.545, 0.445
-    head = fig.add_axes([x0, inch(4.05), w, inch(0.42)])
+    family_path(fig, x0, w, records)
+    head = fig.add_axes([x0, inch(3.80), w, inch(0.52)])
     fs.blank(head)
-    fs.smath(head, 0.0, 0.62, r"$\rho_t(z)=\tanh\,(\,b_t+g_t\,z\,)$", size=11, va="center")
-    head.text(0.0, 0.05, "correlation of the pair in window t at conditioning value z", fontsize=8, color=fs.INK2, va="center")
+    lead(head, 0.83, "DVC-modulation", "(this paper): correlation depends on z")
+    fs.smath(head, 0.0, 0.30, r"$\rho_t(z)=\tanh\,(\,b_t+g_t\,z\,)$", size=11, va="center")
     data = worked["examples"]["constant"]
     true, fitted = np.asarray(data["true"]), np.asarray(data["fitted"])
     windows = np.arange(1, len(true) + 1)
     paths = (("baseline", fs.BLUE, fs.BLUE_TINT), ("modulation", fs.ORANGE, fs.ORANGE_TINT))
     for column, (name, colour, tint) in enumerate(paths):
-        ax = fig.add_axes([x0 + 0.07, inch(3.22 - 0.68 * column), w - 0.08, inch(0.52)])
+        ax = fig.add_axes([x0 + 0.07, inch(3.15 - 0.68 * column), w - 0.08, inch(0.52)])
         ax.axvspan(4.5, 8.5, color="#f1f1ef", lw=0, zorder=0)
         steps_x = np.repeat(np.arange(0.5, 13.0, 1.0), 2)[1:-1]
         steps_y = np.repeat(true[:, column], 2)
@@ -144,7 +186,7 @@ def trajectories(fig, worked, records):
         for t in windows:
             records.append(("C", name, int(t), float(true[t - 1, column]), float(fitted[t - 1, column]), ""))
     handles = [Line2D([], [], color=fs.INK2, lw=1.4, label="true"), Line2D([], [], ls="none", marker="o", ms=3.8, mfc="white", mec=fs.INK2, label="fitted")]
-    fig.legend(handles=handles, loc="lower right", bbox_to_anchor=(x0 + w, inch(3.78)), ncol=2, fontsize=8, borderaxespad=0, handlelength=1.6)
+    fig.legend(handles=handles, loc="lower right", bbox_to_anchor=(x0 + w, inch(3.88)), ncol=2, fontsize=8, borderaxespad=0, handlelength=1.6)
 
 
 def densities(fig, records):
@@ -189,11 +231,11 @@ def draw(output, source):
     worked = json.loads((HERE / "evidence" / "worked.json").read_text())
     fig = plt.figure(figsize=(WIDTH, HEIGHT))
     records = []
-    fs.letter_title(fig, 0.0, inch(6.55), "A", "More frequent coactivity of three cells: four explanations")
+    fs.letter_title(fig, 0.0, inch(6.55 + RISE), "A", "More frequent coactivity of three cells: four explanations")
     explanations(fig, records)
-    fs.letter_title(fig, 0.0, inch(4.52), "B", "A vine of conditional pairs")
+    fs.letter_title(fig, 0.0, inch(4.52 + RISE), "B", "A vine of conditional pairs")
     vine(fig)
-    fs.letter_title(fig, 0.52, inch(4.52), "C", "One edge, two coefficient paths")
+    fs.letter_title(fig, 0.52, inch(4.52 + RISE), "C", "One edge: from a family path to two coefficient paths")
     trajectories(fig, worked, records)
     fs.letter_title(fig, 0.0, inch(2.42), "D", "Reversing modulation preserves all three pair distributions")
     densities(fig, records)

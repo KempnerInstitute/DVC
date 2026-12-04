@@ -73,6 +73,7 @@ projects/vine_modulation/figures/evidence/figures/known_edge_examples.tsv
 projects/vine_modulation/figures/evidence/figures/known_edge_examples_with_moments.tsv
 projects/vine_modulation/figures/evidence/figures/receipt.json
 projects/vine_modulation/figures/evidence/figures/timing_profiles.tsv
+projects/vine_modulation/figures/evidence/fitted_path_examples.json
 projects/vine_modulation/figures/evidence/hippocampus/blind_fold_recordings.tsv
 projects/vine_modulation/figures/evidence/hippocampus/blind_fold_summary.tsv
 projects/vine_modulation/figures/evidence/hippocampus/common_count_populations.tsv

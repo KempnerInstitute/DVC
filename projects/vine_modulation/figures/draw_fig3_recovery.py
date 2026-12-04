@@ -31,7 +31,7 @@ import figstyle as fs  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 WIDTH, HEIGHT = 7.25, 7.30
-METHODS = (("joint", "Joint vine", fs.BLUE, "o", "-"), ("gamml", "Additive copula", fs.INK2, "D", (0, (1, 1.4))),
+METHODS = (("joint", "DVC-modulation", fs.BLUE, "o", "-"), ("gamml", "Additive copula", fs.INK2, "D", (0, (1, 1.4))),
            ("switching", "Switching", fs.ORANGE, "s", (0, (4, 2))), ("smooth_x", "Smooth vine", fs.MUTED, "^", (0, (5, 1.5, 1, 1.5))),
            ("moment", "Segmented moments", fs.BLUE_DARK, "v", (0, (7, 2.5))))
 DESIGNS = (("abrupt", "One episode"), ("abrupt_static", "One episode, static background"), ("recurring", "Three recurring episodes"))

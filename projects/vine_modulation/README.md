@@ -1,6 +1,6 @@
 # Dynamic vine copulas for changing interactions
 
-This DVC project reproduces the examples, figures and analyses in *Dynamic Vine Copulas: Detecting and Quantifying Time-Varying Higher-Order Dependence*. The study by Houman Safaai and Alessandro Marin Vargas runs on a CPU. Begin with the examples to see the difference between a changing pair and a changing modulation of that pair. Each module below implements a distinct statistical quantity used in the article.
+This DVC project reproduces the examples, figures and analyses in *Persistent and Changing Higher-Order Dependence in Dynamic Vine Copulas* by Houman Safaai. The article calls the estimator in `dvc_package.modulation` DVC-modulation. It extends the DVC-switch estimator of the same library by letting a conditional pair depend on its conditioning variables, with separate time courses for the pair's baseline and for that modulation. The study runs on a CPU. Begin with the examples to see the difference between a changing pair and a changing modulation of that pair. Each module below implements a distinct statistical quantity used in the article.
 
 ## Quick start
 

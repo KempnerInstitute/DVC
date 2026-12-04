@@ -1,0 +1,227 @@
+{
+  "table": "From the switching background to a test for changing modulation",
+  "variable_ids": "As stored by the simulator (zero-based).",
+  "windows": "Inclusive ranges, numbered from one.",
+  "switching_example": {
+    "scenario": "Family switch",
+    "dataset_index": 0,
+    "seed": 910001,
+    "variables": 5,
+    "training_observations_per_window": 100,
+    "root_order": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pair": [
+      0,
+      1
+    ],
+    "family_by_window": [
+      {
+        "family": "Clayton",
+        "first": 1,
+        "last": 12
+      },
+      {
+        "family": "Gumbel",
+        "first": 13,
+        "last": 24
+      }
+    ],
+    "candidate": "switch_04",
+    "selection": "First edge in the first tree of the first main-run family-switch dataset; switching candidate selected on validation.",
+    "source_sha256": {
+      "model_switch_04.json": "a3f951a290e303d528d533b202efa18523bd26b01935020f2a8833fb79a9642f",
+      "selection_before_test.json": "974e8726c1937b37f4495d00b7a52a3d275e509344141492e62f05ab106a4838"
+    }
+  },
+  "population_example": {
+    "scenario": "step",
+    "seed": 990001,
+    "variables": 50,
+    "training_observations_per_window": 300,
+    "maximum_order": 3,
+    "selection": "Previously independently reproduced case. First planted persistent trio in simulator order, followed by the lexicographically first confirmed changing trio (sorted zero-based IDs).",
+    "shown_subsets": [
+      [
+        6,
+        33,
+        46
+      ],
+      [
+        2,
+        35,
+        49
+      ]
+    ],
+    "all_planted_terms": [
+      {
+        "subset": [
+          6,
+          33,
+          46
+        ],
+        "fitted_pair": [
+          33,
+          46
+        ],
+        "fitted_modulator": 6,
+        "planted_shape": "constant",
+        "fitted_active_windows": [
+          [
+            1,
+            12
+          ]
+        ],
+        "planted_active_windows": [
+          [
+            1,
+            12
+          ]
+        ],
+        "installed": true,
+        "change_declared": false
+      },
+      {
+        "subset": [
+          22,
+          39,
+          43
+        ],
+        "fitted_pair": [
+          43,
+          39
+        ],
+        "fitted_modulator": 22,
+        "planted_shape": "constant",
+        "fitted_active_windows": [
+          [
+            1,
+            12
+          ]
+        ],
+        "planted_active_windows": [
+          [
+            1,
+            12
+          ]
+        ],
+        "installed": true,
+        "change_declared": false
+      },
+      {
+        "subset": [
+          23,
+          31,
+          47
+        ],
+        "fitted_pair": [
+          31,
+          23
+        ],
+        "fitted_modulator": 47,
+        "planted_shape": "constant",
+        "fitted_active_windows": [
+          [
+            1,
+            12
+          ]
+        ],
+        "planted_active_windows": [
+          [
+            1,
+            12
+          ]
+        ],
+        "installed": true,
+        "change_declared": false
+      },
+      {
+        "subset": [
+          3,
+          37,
+          48
+        ],
+        "fitted_pair": [
+          37,
+          48
+        ],
+        "fitted_modulator": 3,
+        "planted_shape": "a",
+        "fitted_active_windows": [
+          [
+            5,
+            8
+          ]
+        ],
+        "planted_active_windows": [
+          [
+            5,
+            8
+          ]
+        ],
+        "installed": true,
+        "change_declared": false
+      },
+      {
+        "subset": [
+          2,
+          35,
+          49
+        ],
+        "fitted_pair": [
+          2,
+          49
+        ],
+        "fitted_modulator": 35,
+        "planted_shape": "a",
+        "fitted_active_windows": [
+          [
+            5,
+            8
+          ]
+        ],
+        "planted_active_windows": [
+          [
+            5,
+            8
+          ]
+        ],
+        "installed": true,
+        "change_declared": true
+      },
+      {
+        "subset": [
+          26,
+          36,
+          42
+        ],
+        "fitted_pair": [
+          42,
+          26
+        ],
+        "fitted_modulator": 36,
+        "planted_shape": "a",
+        "fitted_active_windows": [
+          [
+            5,
+            8
+          ]
+        ],
+        "planted_active_windows": [
+          [
+            5,
+            8
+          ]
+        ],
+        "installed": true,
+        "change_declared": true
+      }
+    ],
+    "source_file": "e31_a2_step_n300_g0.6_s990001.json",
+    "source_sha256": "04bb28a52def01f2d0c0f8a2b36b0f5e351482dcdfe64ec198b89e2442caae26"
+  }
+}
