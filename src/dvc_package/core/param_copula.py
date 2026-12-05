@@ -3,9 +3,11 @@
 ###############################################
 
 import logging
+from functools import lru_cache
 import torch
 import math
 import numpy as np
+from scipy.special import spence
 from scipy.stats import kendalltau, t, norm, multivariate_normal
 
 from ..utils.utils_tensor import replace_nan_inf, check_finite, safe_log, handle_small_sample_size
@@ -60,8 +62,16 @@ def fit_gaussian(u: torch.Tensor):
     dtype = u.dtype
     n_samples = u.shape[0]
     
-    # Initialize parameter (correlation).
-    rho_init = torch.tensor([0.5], dtype=dtype, device=device, requires_grad=True)
+    # Start near the data-supported correlation. A fixed positive start and a
+    # short refinement budget otherwise prevent reaching negative correlations.
+    with torch.no_grad():
+        normal_scores = torch.distributions.Normal(0., 1.).icdf(
+            u.detach().to(dtype=torch.float64).clamp(1e-9, 1 - 1e-9)
+        ).cpu().numpy()
+    initial_correlation = np.clip(
+        _safe_empirical_corr(normal_scores[:, 0], normal_scores[:, 1]), -0.98, 0.98
+    )
+    rho_init = torch.tensor([initial_correlation], dtype=dtype, device=device, requires_grad=True)
     
     # Optimization parameters.
     lr = 0.005
@@ -136,9 +146,9 @@ def fit_gaussian(u: torch.Tensor):
         one_minus_rho2 = max(one_minus_rho2, 1e-12)
         
         log_copula_pdf = -0.5 * math.log(one_minus_rho2) - \
-                         ((rho_final**2 * (z1**2 + z2**2) - 2*rho_final*z1*z2) / (2*one_minus_rho2)).sum()
-        
-        ll_val = log_copula_pdf.item()
+                         (rho_final**2 * (z1**2 + z2**2) - 2*rho_final*z1*z2) / (2*one_minus_rho2)
+
+        ll_val = log_copula_pdf.sum().item()
     
     k = 1  # One parameter
     aic = 2*k - 2*ll_val
@@ -362,26 +372,39 @@ def fit_claytonrot90(u: torch.Tensor):
 # FRANK COPULA
 ################################################
 
+@lru_cache(maxsize=1)
+def _frank_tau_theta_table():
+    """Immutable positive-parameter table of the exact Debye relation.
+
+    The Debye integral is pi^2/6 + theta*log(1-exp(-theta))
+    - Li_2(exp(-theta)); scipy.spence(x) equals Li_2(1-x).
+    A Taylor expansion avoids cancellation at independence. The table covers
+    the existing |tau| <= .99 cap; odd symmetry supplies negative parameters.
+    """
+    theta = np.concatenate((np.linspace(0., 50., 500001),
+                            np.linspace(50., 400., 350001)[1:]))
+    tau = np.empty_like(theta)
+    small = theta <= .1
+    x = theta[small]
+    tau[small] = x * (1/9 + x*x * (-1/900 + x*x * (1/52920
+                   + x*x * (-1/2721600 + x*x/131725440))))
+    x = theta[~small]
+    one_minus_exp = -np.expm1(-x)
+    integral = np.pi**2/6 + x*np.log(one_minus_exp) - spence(one_minus_exp)
+    tau[~small] = 1 - 4/x + 4*integral/(x*x)
+    if not np.all(np.diff(tau) > 0) or tau[-1] < .99:
+        raise RuntimeError('Invalid Frank Kendall-tau interpolation table')
+    theta.setflags(write=False)
+    tau.setflags(write=False)
+    return tau, theta
+
+
 def frank_kendalltau_to_theta(tau):
-    """
-    Relationship between Kendall's tau and Frank copula parameter theta.
-    tau = 1 - 4/theta + 4*D_1(theta)/theta, where D_1 is Debye function.
-    For practical purposes, use approximation: theta ≈ 4*tau/(1-tau) for small tau.
-    """
-    if abs(tau) < 1e-6:
-        return 0.0
-    if tau >= 0.99:
-        tau = 0.99
-    if tau <= -0.99:
-        tau = -0.99
-    
-    # Initial approximation
-    if abs(tau) < 0.5:
-        theta_init = 4.0 * tau / (1.0 - abs(tau))
-    else:
-        theta_init = 10.0 * np.sign(tau)
-    
-    return theta_init
+    """Invert the exact Frank Kendall-tau relation by monotone interpolation."""
+    tau = float(np.clip(tau, -.99, .99))
+    tau_knots, theta_knots = _frank_tau_theta_table()
+    theta = np.interp(abs(tau), tau_knots, theta_knots)
+    return float(np.copysign(theta, tau))
 
 def fit_frank(u: torch.Tensor):
     """
@@ -395,7 +418,9 @@ def fit_frank(u: torch.Tensor):
     # Initialize parameter using Kendall's tau
     u_np = u.cpu().numpy()
     tau_kendall, _ = kendalltau(u_np[:, 0], u_np[:, 1])
-    theta_init_val = frank_kendalltau_to_theta(tau_kendall)
+    # The exact inverse may exceed this fitter's existing parameter bounds.
+    # Start on the boundary rather than outside its flat-gradient clamp.
+    theta_init_val = float(np.clip(frank_kendalltau_to_theta(tau_kendall), -20., 20.))
     
     theta_init = torch.tensor([theta_init_val], dtype=dtype, device=device, requires_grad=True)
     

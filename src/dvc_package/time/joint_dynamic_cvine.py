@@ -218,7 +218,7 @@ def _sum_edge_nll(family: str, theta_path: Sequence[Any], uv_tensors: Sequence[t
             if fam == "ind":
                 continue
             cobj = cop_par_obj(fam, theta)
-            pdf = copulapdf(cobj, uv).clamp_min(1e-30)
+            pdf = copulapdf(cobj, uv.to(dtype=torch.float64)).clamp_min(1e-30)
             total -= float(torch.log(pdf).sum().detach().cpu())
     return float(total)
 
@@ -396,7 +396,7 @@ class JointDynamicCVine:
     ) -> JointDynamicEdgeFit:
         fam = _normalize_family_name(family)
         total_obs = int(sum(int(uv.shape[0]) for uv in u_pairs_by_time))
-        uv_tensors = [torch.tensor(uv, dtype=torch.float32) for uv in u_pairs_by_time]
+        uv_tensors = [torch.tensor(uv, dtype=torch.float64) for uv in u_pairs_by_time]
 
         if fam == "ind":
             tau_path = np.zeros(len(u_pairs_by_time), dtype=np.float64)
@@ -439,6 +439,7 @@ class JointDynamicCVine:
                 objective,
                 beta0,
                 method="L-BFGS-B",
+                jac="3-point",
                 options={"maxiter": self.maxiter},
             )
             beta_candidate = np.asarray(getattr(opt, "x", beta0), dtype=np.float64)
@@ -490,6 +491,7 @@ class JointDynamicCVine:
                     objective_dyn,
                     params0,
                     method="L-BFGS-B",
+                    jac="3-point",
                     options={"maxiter": self.maxiter},
                 )
                 params_hat = np.asarray(getattr(opt, "x", params0), dtype=np.float64)

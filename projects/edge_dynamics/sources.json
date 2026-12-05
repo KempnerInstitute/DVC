@@ -1,0 +1,179 @@
+{
+  "base_commit": "39f7e89f0a19e31d1907672a71f782e9031e7af1",
+  "base_repository": "https://github.com/KempnerInstitute/DVC",
+  "files": {
+    "LICENSE": {
+      "sha256": "41b475bc8eb4f61a65ecac8bad44b7401780669cc4b9a6807660e8c55a57896a",
+      "source": "KempnerInstitute/DVC@39f7e89f0a19e31d1907672a71f782e9031e7af1:LICENSE"
+    },
+    "drafts/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "portable Python namespace"
+    },
+    "drafts/projects/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "portable Python namespace"
+    },
+    "drafts/projects/order_revision/__init__.py": {
+      "sha256": "709e2dfd7aefd14f74327eddd77304015b2cc8532e1e91330a776a38e30086f8",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/__init__.py"
+    },
+    "drafts/projects/order_revision/configs/dvc_vs_gam_v1.yaml": {
+      "sha256": "0610dd50a93dee58d69f1c1b32a4c42af97bd299bced834e6309522aa214016b",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/configs/dvc_vs_gam_v1.yaml"
+    },
+    "drafts/projects/order_revision/dvc_gam_benchmark.py": {
+      "sha256": "14c3ca0c2a57ef4f1e44d167f1a259f592803a164d0faf7a4f609c6a9ca3d546",
+      "source": "dvc_vs_gam_v9_rescore_tolerance_20260930/drafts/projects/order_revision/dvc_gam_benchmark.py"
+    },
+    "drafts/projects/order_revision/dvc_original_generators.py": {
+      "sha256": "d686fb91a10d3b35e56a98e3cfbb577b8322c85816f6f4c357fa09f2536deea7",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/dvc_original_generators.py"
+    },
+    "drafts/projects/order_revision/dynamics_controls.py": {
+      "sha256": "f67dc98b84cd9202dc33a22ec3c1a62a855a96ce4c06c37c5c315c9ff19bf7e1",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/dynamics_controls.py"
+    },
+    "drafts/projects/order_revision/dynamics_two_stage.py": {
+      "sha256": "b804a833658fbb8654349d01f6a14f2ec2ffb4fc82b6b89e7064b0dd59ae380a",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/dynamics_two_stage.py"
+    },
+    "drafts/projects/order_revision/gam_dvc_benchmark.R": {
+      "sha256": "9d4ad6ea6c09ad1700fc99d723b9b6feece4c2f4e702f220e5e2e6aada91f269",
+      "source": "dvc_vs_gam_v6_training_ties_20260929/drafts/projects/order_revision/gam_dvc_benchmark.R"
+    },
+    "drafts/projects/order_revision/gaussian_reference.py": {
+      "sha256": "2d6d8fc12d20896424925d02667c21e3b1c69016502ff9561ca36ef50b91b4c4",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/gaussian_reference.py"
+    },
+    "drafts/projects/order_revision/install_gamcopula.R": {
+      "sha256": "7c37e253885a7e032f21d86efda128dbeb6d8d25cf634ce3136e05fba6ae8a89",
+      "source": "dvc_vs_gam_v6_training_ties_20260929/drafts/projects/order_revision/install_gamcopula.R"
+    },
+    "drafts/projects/order_revision/models.py": {
+      "sha256": "14b2f0903684d34403b73b2bce6b7e3c8affd3ffa6afa1f2eee1954e73d2753e",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/models.py"
+    },
+    "drafts/projects/order_revision/oracles.py": {
+      "sha256": "ab0afd6e38d783210004b971ce8ef9352f45a1a05d46367893480901a0b7ffcb",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/oracles.py"
+    },
+    "drafts/projects/order_revision/provenance.py": {
+      "sha256": "717e56c563869f453ed768eb210456f30ae0ce3b698770dae897adaabc2fec90",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/provenance.py"
+    },
+    "drafts/projects/order_revision/run_dvc_gam.py": {
+      "sha256": "8c4fdeaa56312430b3bddeb00862d7f07cab3b424017188c43918a4a6dab23ca",
+      "source": "dvc_vs_gam_v9_rescore_tolerance_20260930/drafts/projects/order_revision/run_dvc_gam.py"
+    },
+    "drafts/projects/order_revision/run_gaussian_quickcheck.py": {
+      "sha256": "d593513822f8c3d7830932d948ba594cbf5c22941f7ba8216f4e7b04eeb1590a",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/run_gaussian_quickcheck.py"
+    },
+    "drafts/projects/order_revision/run_shared_real.py": {
+      "sha256": "9b8db1b9bd79c76abf9c4ace8f270adb5e188c7d4163c428e0ad4718ab46e7a6",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/run_shared_real.py"
+    },
+    "drafts/projects/order_revision/shared_dynamics.py": {
+      "sha256": "c7b69bb911f549a9eec24772d71e652bb62f407980587eda677eb14b736df203",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/shared_dynamics.py"
+    },
+    "drafts/projects/order_revision/stable_mixture.py": {
+      "sha256": "e609834ea814501ec3bbedb05fdf2e09a48b65bd224a71c117bb2da7edeb915f",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/stable_mixture.py"
+    },
+    "drafts/projects/order_revision/tests/test_dvc_gam_benchmark.py": {
+      "sha256": "8bac5a38468fad6c43cc7b896e107625666591cdafa9a42bd846bcc0c400892c",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/tests/test_dvc_gam_benchmark.py"
+    },
+    "drafts/projects/order_revision/tests/test_dvc_numerical_fixes.py": {
+      "sha256": "5abc668087b00a5c986a6ddaa736737d2fc109174cd4783732abffd5198a442f",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/drafts/projects/order_revision/tests/test_dvc_numerical_fixes.py"
+    },
+    "drafts/v2/scripts/sa10_allen.py": {
+      "sha256": "b8ea40e0ac9f54c58302f7c01b9d58bf3a3dd18a67df44bdbd8e0d1b9eba2e81",
+      "source": "October 15 code archive:drafts/v2/scripts/sa10_allen.py"
+    },
+    "drafts/v2/scripts/sa10_allen_extract.py": {
+      "sha256": "bdb4f3b6e012c6d04f456f587d1c62a06c4e545d2076306b194339b6b3ac7307",
+      "source": "October 15 code archive:drafts/v2/scripts/sa10_allen_extract.py"
+    },
+    "drafts/v2/scripts/sa10_allen_summary.py": {
+      "sha256": "b00114291b5088034ab04dcb851c25d94ae0b15d87551fa8796bb28241c19480",
+      "source": "October 15 code archive:drafts/v2/scripts/sa10_allen_summary.py"
+    },
+    "drafts/v2/scripts/sa4_rs_vine.py": {
+      "sha256": "5fcb82ec52572f7a3667a44aa873e035289d21803b3ef5951d0efafe2d79353b",
+      "source": "October 2026 secondary benchmark, sa4_rs_vine.py (archived runner)"
+    },
+    "drafts/v2/scripts/sa5_cp_vine.py": {
+      "sha256": "79119e5d22e55147bc0215ae7df3977729c725d6f9ef07e9fe97559f7756e5d1",
+      "source": "October 2026 secondary benchmark, sa5_cp_vine.py (archived runner)"
+    },
+    "src/dvc_package/__init__.py": {
+      "sha256": "a64b989c1bc2cb92affa2959005ffb976d18cca5e861ee4b6ef371c2203f2ccd",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/__init__.py"
+    },
+    "src/dvc_package/baselines/vdc_backend.py": {
+      "sha256": "99d880083c490a37a154de5e54880db7cffdc4522b5545897790d8bcae03f2f5",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/baselines/vdc_backend.py"
+    },
+    "src/dvc_package/core/cop_eval.py": {
+      "sha256": "311f489e0ce51c136319b453a1c81d40d75ca3bfb6a3f9f6a5b4a798208d67e6",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/core/cop_eval.py"
+    },
+    "src/dvc_package/core/nonparametric_vine.py": {
+      "sha256": "4968fd3c96a675120c6d9600d6387e909195f4c6cae5946ed52496d162984bc7",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/core/nonparametric_vine.py"
+    },
+    "src/dvc_package/core/param_copula.py": {
+      "sha256": "146c09936e9c52460a3aac3ef27cc74026bf67d43a594befdcacf149eb91b0e7",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/core/param_copula.py"
+    },
+    "src/dvc_package/core/transformation.py": {
+      "sha256": "3049f0455cd58d4ae90bb1073b969d6ce0d242871fb2378e65ead6a203f32976",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/core/transformation.py"
+    },
+    "src/dvc_package/core/utils_interpolation.py": {
+      "sha256": "dda3c729a40d04ada9ed49d7b97ed8743c18a493c30344716506301a01b270e4",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/core/utils_interpolation.py"
+    },
+    "src/dvc_package/core/utils_locallik.py": {
+      "sha256": "eca9178491312b86f6d96760f7b90194448548d119c53894b5c92451580f233b",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/core/utils_locallik.py"
+    },
+    "src/dvc_package/real_data/allen_vbn.py": {
+      "sha256": "34f775362b86990428f6fdfc10e5443bcfefd456d35d273f214c73893aaaa396",
+      "source": "KempnerInstitute/DVC@b5b68f41864f01c93ee56a785f677e959dbcae3c:src/dvc_package/real_data/allen_vbn.py"
+    },
+    "src/dvc_package/time/joint_dynamic_cvine.py": {
+      "sha256": "c7e75c82a728a90d667e8ad48b9bf41e31b9b3f38e2f9433c2c43bceebe2a498",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/time/joint_dynamic_cvine.py"
+    },
+    "src/dvc_package/time/nonparametric_dynamic_cvine.py": {
+      "sha256": "54ba89129bce320cb04118a9707747a3e5a017d3f8c5eeafdadac017c95fa0f2",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/time/nonparametric_dynamic_cvine.py"
+    },
+    "src/dvc_package/time/regularized_cvine.py": {
+      "sha256": "01b865d95d719f86a935eab7f2bc9d4a4500f18894be3fc8cd4061af1112e3bf",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/time/regularized_cvine.py"
+    },
+    "src/dvc_package/time/switching_dynamic_cvine.py": {
+      "sha256": "2e20ad398d24d6c69e5fa7a68a0a8941932b4738a9064ad3bea9e87c4ad9aea9",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/time/switching_dynamic_cvine.py"
+    },
+    "src/dvc_package/time/trajectory_models.py": {
+      "sha256": "5fc1a41dac24ebb8a28ad90095021682863d84fcf4a51a91cd082d018908d981",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/time/trajectory_models.py"
+    },
+    "src/dvc_package/visualization/plot_style.py": {
+      "sha256": "66849d0b8d27902c357e9a8137218419a6a537df5b228a70977b8c11e849774f",
+      "source": "dvc_vs_gam_v8_frank_map_20260929/src/dvc_package/visualization/plot_style.py"
+    },
+    "tests/test_allen_vbn_unit_rows.py": {
+      "sha256": "43337dcec638298a7652af5cba3a05b367b502a348719765a75eb78d675217cc",
+      "source": "KempnerInstitute/DVC@b5b68f41864f01c93ee56a785f677e959dbcae3c:tests/test_allen_vbn_unit_rows.py"
+    }
+  },
+  "frozen_study_archive_sha256": "732b6b14715b9872ab1e173be8c376dc5b80e3f02d1e977170d0cfa388b43823"
+}

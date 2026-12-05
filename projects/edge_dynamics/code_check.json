@@ -1,0 +1,55 @@
+{
+  "allen_entry_points_checked": 3,
+  "example": [
+    "Training-selected family by window: ['ind', 'ind', 'gaussian', 'gaussian', 'gaussian', 'ind']",
+    "Held-out mean log copula density: 0.21548"
+  ],
+  "overlay_sha256": "12ba72d3d2113c4ebea126b719ae5e418454238baa75fa2d10660228b5eb79c6",
+  "prepared_benchmark_cell": 0,
+  "refit_tolerances": {
+    "dataset_mean": 1e-08,
+    "per_observation": 1e-06
+  },
+  "regressions": "33 passed",
+  "role_arrays": {
+    "test": "dd92b17c22b8bfdda4f59daf27502b2b82ed17a2700d2c51d69b8b158ad09688",
+    "train": "1e09052941251246cf558754d53569dd8e25cb4b8cab6a247ad45a52e5fb1f4c",
+    "validation": "e68c32d83f7023edcf41dc198b19acf1f60f4344ce25edda7eb1c3ef7edb8bbb"
+  },
+  "saved_model_rescore_tolerances": {
+    "dataset_mean": 1e-06,
+    "per_observation": 0.0001
+  },
+  "secondary_comparators": {
+    "SA4rsvine": {
+      "held_out_score": 0.4013664165132432,
+      "independent_refit_shard": 120,
+      "maximum_absolute_score_difference": 0.04888343811035156,
+      "mean_score_difference": 3.693099993934412e-05,
+      "original_score": 0.40132948551330383,
+      "original_selected": "rs_vine_K4",
+      "refit_selected": "rs_vine_K4",
+      "refit_within_initial_tolerance": false,
+      "rescore_within_tolerance": true,
+      "runner_sha256": "5fcb82ec52572f7a3667a44aa873e035289d21803b3ef5951d0efafe2d79353b",
+      "saved_fit_rescore_max_abs": 4.0531158447265625e-05,
+      "saved_fit_rescore_mean_abs": 2.433407697566281e-09,
+      "verified_original_reports": 240
+    },
+    "SA5cpvine": {
+      "held_out_score": 0.3400588035583496,
+      "independent_refit_shard": 120,
+      "maximum_absolute_score_difference": 0.07959175109863281,
+      "mean_score_difference": 0.00010478496551513672,
+      "original_score": 0.3399540185928345,
+      "original_selected": "cp_beta_002",
+      "refit_selected": "cp_beta_002",
+      "refit_within_initial_tolerance": false,
+      "rescore_within_tolerance": false,
+      "runner_sha256": "79119e5d22e55147bc0215ae7df3977729c725d6f9ef07e9fe97559f7756e5d1",
+      "saved_fit_rescore_max_abs": 0.009577274322509766,
+      "saved_fit_rescore_mean_abs": 2.086162567138672e-07,
+      "verified_original_reports": 240
+    }
+  }
+}

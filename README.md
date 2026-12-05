@@ -2,6 +2,8 @@
 
 Dynamic Vine Copulas (DVC) is a Python library for fitting multivariate dependence models. A vine represents a joint distribution through conditional bivariate copulas. DVC supports static C-, D- and R-vines, time-dependent C-vines, and models in which other variables modulate a pair's association.
 
+For temporal changes in tail dependence and edge activity, start with the [edge-dynamics example](projects/edge_dynamics/README.md).
+
 **Studying changing interactions?** The vine modulation project includes a continuous example in which pairwise distributions stay fixed while a three-variable association reverses. A second example uses three binary spike indicators and holds all pair margins fixed. Both run on a CPU with simulated data. [Study guide](projects/vine_modulation/README.md)
 
 ## Installation
